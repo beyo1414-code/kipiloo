@@ -162,10 +162,14 @@ function bits(dt){for(const b of BITS){if(b.t<=0)continue;b.t-=dt;if(b.t<=0){b.s
 const burst=(n,cols,pow=4)=>{for(let i=0;i<n;i++)bit(P.x+(Math.random()-.5),P.y+.3+Math.random()*.9,-P.s+(Math.random()-.5),(Math.random()-.5)*pow,1.5+Math.random()*pow*.7,(Math.random()-.5)*pow-P.v*.4,cols[i%cols.length],.4+Math.random()*.4,.6,-9)};
 /* meshes of what stands on the road are kept and used again */
 const POOL={},GEO={},MAKE={bar:makeBar,ban0:()=>makeBan(0),ban1:()=>makeBan(1),ban2:()=>makeBan(2),bone:makeBone,mag:makeMagnet,shield:makeShield};
+/* a model's shape as plain numbers, moved by a matrix */
+const GETS=['getX','getY','getZ','getW'];function plain_(src,mx){const fl=new T.BufferGeometry();for(const n of ['position','normal','uv']){const a=src.attributes[n];if(!a)continue;const arr=new Float32Array(a.count*a.itemSize);for(let i=0;i<a.count;i++)for(let c=0;c<a.itemSize;c++)arr[i*a.itemSize+c]=a[GETS[c]](i)/* packed files have no getComponent: until 1.1.2027 the crates failed here, without a word, and were hit unseen */;fl.setAttribute(n,new T.BufferAttribute(arr,a.itemSize))}fl.setIndex(src.index);return fl.applyMatrix4(mx)}
+/* the crates did not load: crates of our own, so nothing is ever hit without being seen */
+function spare(){const k=Kit(),box=(x,y,z,w)=>{k.add(sbox(w,w,w,.04),'#b8793f',x,y+w/2,z);for(const e of [-1,1]){k.add(sbox(w+.06,.1,w+.06,.02),'#6b4020',x,y+w/2+e*(w/2-.05),z);k.add(sbox(.1,w,w+.06,.02),'#6b4020',x+e*(w/2-.05),y+w/2,z)}};box(-.46,0,0,.86);box(.46,0,.05,.86);box(.02,.87,0,.84);return k.geo()}
 function get(type){const p=POOL[type]=POOL[type]||[];let o=p.pop();if(!o){o=new T.Group;const add=(g,m)=>{const k=new T.Mesh(g,m);k.frustumCulled=false;o.add(k);return k},shade=(w,l,z)=>{const s=add(new T.PlaneGeometry(w,l,1,6),shadeM);s.rotation.x=-HP;s.position.set(0,.022,z);s.renderOrder=1};
   if(type[0]==='w'){const g=type.slice(0,3);GEO[g]=GEO[g]||(type[1]==='d'?makeDeck(type[2]==='r'):makeCover(+type[1]));add(GEO[g],wood);if(type[1]!=='d')add(GEO.glow=GEO.glow||makeGlow(),glowM);shade(3,WLEN+1.2,-WLEN/2);if(type[2]==='r')shade(2.7,RAMP,RAMP/2-.6)}
   else if(MAKE[type]){GEO[type]=GEO[type]||MAKE[type]();const it=type==='bone'||type==='mag'||type==='shield';if(it){const h=add(new T.PlaneGeometry(1.9,1.9),GLOW[type]);h.position.z=-.25;h.renderOrder=2}add(GEO[type],it?itemM:wood);if(!it)shade(2.6,1.3,0)}
-  else{for(const c of crateSrc)add(c.g,c.m);shade(2.6,2.2,0)}
+  else{if(crateSrc.length)for(const c of crateSrc)add(c.g,c.m);else add(GEO.spare=GEO.spare||spare(),wood);shade(2.6,2.2,0)}
   o.type_=type;scene.add(o)}o.visible=true;return o}
 function give(o){o.visible=false;POOL[o.type_].push(o)}
 function build(done){
@@ -210,11 +214,12 @@ function build(done){
  {const k=Kit();k.add(cyl(.075,4.2,8),DARKW,0,2.1,0);k.add(new T.SphereGeometry(.14,8,6),GOLD,0,4.25,0);k.add(cyl(.05,1,8),GOLD,0,3.95,.45,HP);k.add(sbox(.05,1.9,.74,.02),'#dc6d2a',0,2.95,.5);k.add(sbox(.056,1.9,.07,.02),GOLD,0,2.95,.16);k.add(sbox(.056,1.9,.07,.02),GOLD,0,2.95,.84);const t=new T.CylinderGeometry(.37,0,.4,4,1);t.rotateY(Math.PI/4);t.scale(.07,1,1.42);k.add(t,'#dc6d2a',0,1.8,.5);for(const x of [.04,-.04])leaf(k,GOLD,x,3,.5,.5,HP);
   const K_=KINDS.flag={cap:14,h:4.4,w:1,d:.2,front:0,code:1};const inst=new T.InstancedMesh(k.geo(),wood,K_.cap);inst.frustumCulled=false;inst.count=0;scene.add(inst);K_.parts=[{inst,base:new T.Matrix4()}]}
  for(const n in ART){const t=tl.load('assets/art/'+n+'.webp');t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const w=ART[n],g=new T.PlaneGeometry(w,1);g.translate(0,.485,0);{const a=g.attributes.normal;for(let i=0;i<a.count;i++)a.setXYZ(i,0,.8,.6)}
-  const inst=new T.InstancedMesh(g,bend(new T.MeshStandardMaterial({map:t,alphaTest:.45,roughness:1,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.12,side:T.DoubleSide})),n[2]==='_'?40:n==='bell'?3:6);inst.frustumCulled=false;inst.count=0;scene.add(inst);KINDS[n]={cap:inst.instanceMatrix.count,h:1,w,d:.1,front:0,code:1,pic:1,parts:[{inst,base:new T.Matrix4()}]}}
+  const inst=new T.InstancedMesh(g,bend(new T.MeshStandardMaterial({map:t,alphaTest:.45,roughness:1,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.12,side:T.DoubleSide})),n[2]==='_'?40:n==='bell'?3:6);inst.frustumCulled=false;inst.count=0;scene.add(inst);KINDS[n]={cap:inst.instanceMatrix.count,h:1,wide:27/* the bell tower: its feet stand 4.2 from the middle */,w,d:.1,front:0,code:1,pic:1,parts:[{inst,base:new T.Matrix4()}]}}
  let left=Object.values(KINDS).filter(k=>!k.code).length+1;/* the models and the animal */const one=()=>{if(--left===0)done()};
  for(const k in KINDS)if(!KINDS[k].code)A.loader().load('assets/props/lite/'+k+'.glb',g=>{const root=g.scene;root.updateMatrixWorld(true);const b=new T.Box3().setFromObject(root),sz=b.getSize(new V),N=new T.Matrix4().makeTranslation(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2),K_=KINDS[k];
   K_.h=sz.y;K_.w=sz.x;K_.d=sz.z;K_.parts=[];root.traverse(o=>{if(!o.isMesh)return;const m=o.material;m.metalness=0;m.roughness=Math.max(m.roughness??1,.85);if(m.map)m.map.anisotropy=4;if(K_.front&&K_.cap<17&&k!=='stall')teal(m);bend(m);const inst=new T.InstancedMesh(o.geometry,m,K_.cap);inst.frustumCulled=false;inst.count=0;scene.add(inst);const base=N.clone().multiply(o.matrixWorld);K_.parts.push({inst,base});
-   if(k==='crates'){/* the crate stack on a lane is the same model, unpacked to plain numbers so it can be scaled */const s=Math.min(1.75/sz.y,2.1/sz.x),fl=new T.BufferGeometry();for(const n of ['position','normal','uv']){const a=o.geometry.attributes[n];if(!a)continue;const arr=new Float32Array(a.count*a.itemSize);for(let i=0;i<a.count;i++)for(let c=0;c<a.itemSize;c++)arr[i*a.itemSize+c]=a.getComponent(i,c);fl.setAttribute(n,new T.BufferAttribute(arr,a.itemSize))}fl.setIndex(o.geometry.index);fl.applyMatrix4(new T.Matrix4().makeScale(s,s,s).multiply(base));crateSrc.push({g:fl,m})}});one()},null,one);
+   if(k==='gate'){/* the gate was made narrower than our road: its feet stood in the side lanes. Opened to 4.2 on each side (the outer lanes reach 3.4 with the animal), and what lies lower than the arch is moved out of the way */const sx=4.2/1.86*9.4/sz.y,g=plain_(o.geometry,base),a=g.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i)*sx;a.setX(i,a.getY(i)<sz.y*.47&&Math.abs(x)<4.2?(x<0?-4.2:4.2):x)}/* its threshold lay across the road like a bar: gone */{const ix=g.index?g.index.array:[...Array(a.count).keys()],out=[];for(let i=0;i<ix.length;i+=3){const t=[ix[i],ix[i+1],ix[i+2]];if(t.every(v=>a.getY(v)<sz.y*.47)&&Math.min(...t.map(v=>a.getX(v)))<0&&Math.max(...t.map(v=>a.getX(v)))>0)continue;out.push(...t)}g.setIndex(out)}inst.geometry=g;K_.parts[K_.parts.length-1].base=new T.Matrix4();K_.wide=1}
+   if(k==='crates'){/* the crate stack on a lane is the same model, unpacked to plain numbers so it can be scaled */const s=Math.min(1.75/sz.y,2.1/sz.x);for(const [x,t] of [[-.43,0],[.43,Math.PI]])/* two stacks: as wide as what one runs into */{const fl=plain_(o.geometry,new T.Matrix4().makeTranslation(x,0,0).multiply(new T.Matrix4().makeRotationY(t)).multiply(new T.Matrix4().makeScale(s,s,s)).multiply(base));crateSrc.push({g:fl,m})}}});one()},null,e=>{console.warn('market race: '+k+' did not load',e);one()});
  loadPet(one)}
 function loadPet(done){A.loader().load(A.assets+pet.file,g=>{while(skin.children.length)skin.remove(skin.children[0]);skin.add(g.scene);g.scene.scale.setScalar(pet.scale);g.scene.position.y=pet.y;g.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=false});A.vivid(g.scene,.2,1.3);
   g.scene.userData.board=2;if(window.KGEAR)KGEAR.dress(T,g.scene,pet.id,KGEAR.of(A.save,pet.id)).catch(()=>{});
@@ -230,10 +235,10 @@ function dressSides(to){let ch=false;
    else if(z===1){put('fence',1.2,.9,.95);put('fence',3.5,.9,.95);put(pick(['blossom','tree','blossom']),2,3.6+rnd()*3,5+rnd()*1.6,rnd()*6);flower(.6,.15,.9);flower(2.4,.1,.85);if(rnd()<.6)flower(3.8,1.6,1.15);else put('bush',3.6,1.9,.9,rnd()*6);if(rnd()<.1)put('statue',1.4,1.6,3.2);if(rnd()<.12)put('well',2,4.6,2.6);if(rnd()<.35)put('lantern',0,.5,3.5);if(rnd()<.2)put('cottage',3,9,6.4);sideS[i]+=4.7}
    else{put(rnd()<.6?'pine':'tree',1,1.6+rnd()*2.4,5.6+rnd()*2.4,rnd()*6);put(rnd()<.7?'pine':'blossom',2.6,5+rnd()*5,6+rnd()*3,rnd()*6);put(pick(['mush','rocks','bush','bush']),2.2,.9+rnd()*.8,.6+rnd()*.7,rnd()*6);if(rnd()<.45)flower(.8,.25,.9);if(rnd()<.07)put('fox',2.8,.6,3.4);sideS[i]+=3.4+rnd()*1.6}}}
  while(backS<to){ch=true;for(const sd of [-1,1])side.push([rnd()<.5?'pine':'tree',backS+rnd()*4,sd,13+rnd()*10,7+rnd()*3.5,rnd()*6]);backS+=8.5}
- while(zoneS<to){ch=true;if(zoneS)side.push(zoneS/ZONE%3===1?['bell',zoneS,0,0,16,0]:['gate',zoneS,0,0,9.4,0]);zoneS+=ZONE}
+ while(zoneS<to){ch=true;if(zoneS)side.push(zoneS/ZONE%3===1?['bell',zoneS,0,0,21,0]:['gate',zoneS,0,0,15,0]);zoneS+=ZONE}
  if(!ch)return;side=side.filter(o=>o[1]>P.s-14);
  for(const k in KINDS){const K_=KINDS[k];if(!K_.parts)continue;let n=0;for(const [kind,s,sd,off,h,rot] of side){if(kind!==k||n>=K_.cap||h<1.8&&s>P.s+75)continue;/* small things only when near */const sc=h/K_.h,r=K_.front?(sd<0?HP:-HP):k==='flag'?(sd<0?HP:-HP):K_.pic?0:rot||0,half=K_.front?K_.d*sc/2:K_.pic&&k!=='bell'?K_.w*sc/2:0;
-   _m.compose(_p.set(k==='gate'||k==='bell'?0:sd*(HALF+.35+off+half),0,-s),_q.setFromAxisAngle(UP,r),_s.set(sc,sc,sc));for(const p of K_.parts)p.inst.setMatrixAt(n,_m2.multiplyMatrices(_m,p.base));n++}for(const p of K_.parts){p.inst.count=n;p.inst.instanceMatrix.needsUpdate=true}}}
+   _m.compose(_p.set(k==='gate'||k==='bell'?0:sd*(HALF+.35+off+half),0,-s),_q.setFromAxisAngle(UP,r),_s.set(k==='gate'||k==='bell'?K_.wide:sc,sc,sc));for(const p of K_.parts)p.inst.setMatrixAt(n,_m2.multiplyMatrices(_m,p.base));n++}for(const p of K_.parts){p.inst.count=n;p.inst.instanceMatrix.needsUpdate=true}}}
 /* ---------- what is on the road ---------- */
 let obs=[],coinL=[],items=[],nextS=0,sinceItem=0,lastPat='';
 const ZERO={s:0,x:0,lane:0,y:0,vy:0,air:0,jumped:false,slide:0,dist:0,coins:0,score:0,mult:1,mt:0,age:0,maxMult:1,lvl:1,bones:0,allBones:0,super:0,mag:0,shield:false,safe:0,stum:0,v:RUN.v0,roll:0,pitch:0,land:0,wob:0,shake:0,buf:'',bufT:0,dust:0,dead:0,hold:0,base:0,cy:0,ry:0,why:''},P={...ZERO};
@@ -248,7 +253,7 @@ const item=(k,s,l,y=1)=>items.push({k,s,x:l*LANE,y});
    Rule: there is always a way through, and always time to see it (tests/race_sim_test.js plays whole races) */
 const PATS={
  rowJump(s,r,q){const L=shuffle([-1,0,1]),n=q<.25?2:3;for(let i=0;i<n;i++)bar(L[i],s);arc(s,L[0]);return s+3},
- rowDuck(s,r,q){const L=shuffle([-1,0,1]);ban(L[0],s);ban(L[1],s);if(q>.2)crate(L[2],s);line(s-3,L[0],4,.5);return s+3},
+ rowDuck(s,r,q){const L=shuffle([-1,0,1]);ban(L[0],s);ban(L[1],s);/* the third lane stays free (1.1.2027, the children's trial) */line(s-3,L[0],4,.5);return s+3},
  rowMix(s,r,q){const L=shuffle([-1,0,1]);crate(L[0],s);bar(L[1],s);if(q>.35)ban(L[2],s);arc(s,L[1]);return s+3},
  /* a train of decks with a ramp; below, one lane is closed and one is open with something to jump */
  roofs(s,r,q,L=shuffle([-1,0,1]),easy){const n=easy?2:2+(rnd()*2|0),e=train(L[0],s+RAMP,n,{ramp:true,deck:true});climb(s,L[0]);line(s+RAMP+1.5,L[0],Math.floor((e-s-RAMP-2)/1.9),ROOF+.75);if(!easy){train(L[1],s+RAMP+4,n-1);bar(L[2],s+RAMP+r*.9)}if(easy||rnd()<.55)item('bone',e-2,L[0],ROOF+1.1);return e},
@@ -280,7 +285,7 @@ function floorAt(s,x,y){let f=0;for(const o of obs){if(o.t!=='wagon'||o.gone||Ma
 function reset(sd){for(const o of [...obs,...items])if(o.m)give(o.m);obs=[];coinL=[];items=[];seed=sd>>>0;Object.assign(P,ZERO);P.up=KTRAIN.kit(A.save);P.lvl=P.up.cap;nextS=9;opened=0;swept=0;lastX=0;sinceItem=0;lastPat='';side=[];sideS=[-12,-12];backS=-12;zoneS=0;sideN=0;stallN=-1;tipT=bigT=0}
 function start(again){if(KTUT.need('market')&&!sim){KTUT.demo('market',()=>start(again));return}if(!scene||!loaded){if(loading)return;loading=true;q('.go').textContent='טוען…';const go=()=>{loaded=true;loading=false;start()};if(!scene)build(go);else loadPet(go);return}
  if(skin.userData.pet!==pet.id){loaded=false;start();return}
- runNo++;reset(Math.random()*4294967296);dressSides(VIEW);addRoad();for(const b of BITS){b.t=0;b.s.visible=false}
+ runNo++;reset(seed_=Math.floor(Math.random()*4294967296));dressSides(VIEW);addRoad();for(const b of BITS){b.t=0;b.s.visible=false}
  hud();state='count';count=again?.45:1.9;clip(pet.idle);A.takeover(tick);place(1,0);if(!again)tip('החליקו: לצדדים, למעלה, למטה',4)}
 let count=0,runNo=0;
 function jump(){P.vy=RUN.jump;P.slide=0;P.jumped=true;P.air=.01;A.SFX('leap');const up=RUN.jump/-RUN.grav,h=RUN.jump*up/2,dn=Math.sqrt(2*h/(-RUN.grav*RUN.fall));if(pet.leap&&acts[pet.leap])clip(pet.leap,true,acts[pet.leap].getClip().duration/(up+dn+.12))}
@@ -301,7 +306,9 @@ const WHY={bar:['shaked','שקד הגנן','נתקעתם במחסום! החלי�
 /* a straight hit: the shield takes it once, otherwise the run ends */
 function lose(o,why){if(P.safe>0||P.super>0){if(!o.gone&&o.t!=='wagon'){o.gone=true;burst(12,['#b57f4b','#8a5a34','#f0d9a8'])}return false}
  if(P.shield){P.shield=false;P.safe=P.up.shield;P.shake=.6;P.mt=0;P.mult=KTRAIN.down(P.mult);A.SFX('skill');shout('המגן הציל אתכם!');burst(16,['#8ff5e6','#ffffff','#b57f4b'],6);o.gone=true;return false}
- crash(why);return true}
+ note_(o,why);crash(why);return true}
+/* what ended the last runs, only on this device and with nothing about the child: to understand a hit that looked wrong */
+let seed_=0;function note_(o,why){if(sim)return;try{const k='kipiloo.hits',a=JSON.parse(localStorage.getItem(k)||'[]');a.unshift({seed:seed_,d:+P.dist.toFixed(1),why,at:+((o.t==='wagon'?o.a:o.s)-P.s).toFixed(2),lane:o.l,x:+P.x.toFixed(2),y:+P.y.toFixed(2),seen:!!o.m,crates:crateSrc.length>0,v:26});localStorage.setItem(k,JSON.stringify(a.slice(0,20)))}catch(e){}}
 /* every full second that he lives and runs is one more in the multiplier, up to the ceiling that was bought (train.js). Counted in the game's own time: the same at 30 and at 60 pictures a second, and nothing is added in a pause, in the countdown or after the end */
 function beat(dt){P.age+=dt;if(P.mult>=P.up.cap){P.mt=0;return}P.mt+=dt;while(P.mt>=1-1e-9&&P.mult<P.up.cap){P.mt=Math.max(0,P.mt-1);P.mult++;P.maxMult=Math.max(P.maxMult,P.mult);A.SFX('wish')}}
 function step(dt){if(auto)pilot();beat(dt);

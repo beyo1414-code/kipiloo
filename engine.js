@@ -22,12 +22,12 @@ const FX=K.FX=KFX({T,scene,camera}),SFX=n=>window.KSOUND&&KSOUND.play(n);/* CLAU
 const W=window.KWORLD(K);const {BUSHES,BOXES}=W;let closedT=0;
 /* CLAUDE-BEGIN save: progress kept on this device (silver, bag, wins, where the boy stood). ?fresh starts over */
 const SAVE_KEY='kivora.save.'+W.id+(window.KPLAYER?'.'+window.KPLAYER:'')/* the family version: a save for each player, cloud.js */;let save={v:1,silver:0,gold:0,bag:{},names:{},kills:0,pos:null};
-try{if(/[?&]fresh/.test(location.search))localStorage.removeItem(SAVE_KEY);const o=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(o&&o.v===1)save=Object.assign(save,o)}catch(e){}
+try{if(!window.KFAMILY&&/[?&]fresh/.test(location.search))localStorage.removeItem(SAVE_KEY);const o=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(o&&o.v===1)save=Object.assign(save,o)}catch(e){}
 /* trying the game out (W.test, set by the place; off with ?dev, so the tests run as usual). money: the purse always shows this much and buying takes nothing; the real purse is kept aside, still grows with what is won, and is what is written to the device. start: where the boy stands every time */
 const TRY=W.test&&!/[?&]dev/.test(location.search)?W.test:null,REAL={},KEPT={};
 if(TRY&&TRY.money)for(const k of ['silver','gold']){REAL[k]=KEPT[k]=save[k];Object.defineProperty(save,k,{enumerable:true,get:()=>TRY.money,set:v=>{if(v>TRY.money)REAL[k]+=v-TRY.money}})}
 if(TRY&&TRY.start)W.start=TRY.start;
-function writeSave(){if(window.KFROZEN)return true;/* a newer save has come from the server and the page is about to start again: do not write the old one over it (cloud.js) */try{localStorage.setItem(SAVE_KEY,JSON.stringify(Object.assign({},save,REAL)));Object.assign(KEPT,REAL);return true}catch(e){Object.assign(REAL,KEPT);return false}}
+function writeSave(){if(window.KFROZEN)return true;/* a newer save has come from the server and the page is about to start again: do not write the old one over it (cloud.js) */if(window.KPLAYER&&window.KCLOUD&&!KCLOUD.mayWrite())return false;try{localStorage.setItem(SAVE_KEY,JSON.stringify(Object.assign({},save,REAL)));Object.assign(KEPT,REAL);return true}catch(e){Object.assign(REAL,KEPT);return false}}
 const COIN=n=>'<img class="coin" src="'+A+'ui/'+n+'.webp" alt="">';
 function showWallet(){if(API.hud)API.hud.dot();$('wallet').innerHTML=COIN('silver')+'<b>'+save.silver+'</b>'+(save.gold?COIN('gold')+'<b>'+save.gold+'</b>':'')}
 /* CLAUDE-END save */
