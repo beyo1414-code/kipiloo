@@ -131,7 +131,7 @@ const mc=new T.PerspectiveCamera;function stepMap(){SHOP_.visible=!H.overview()&
 const GO={market:()=>H.race.menu(),forest:()=>H.forest.menu(),court:()=>A.hud.hall()},GATE=H.plaza.STATIONS;
 /* the games window of the menu (hud.js): every game opens from anywhere in the city; a new game is one more line here */
 const REC=id=>{const g=KBOARD.GAMES.find(g=>g.id===id),t=g&&KBOARD.DATA.best(A.save,g);return t?'השיא שלכם: '+g.val(t):''},from=go=>()=>{if(busy||talking||H.playing())return;if(H.overview())H.map();go()};
-const GAMES=[{id:'market',name:'דרך השוק',line:'רצים, קופצים ואוספים מטבעות',go:from(GO.market),best:()=>REC('market')},{id:'forest',name:'מרוץ היער',line:'מרוץ מסלולים מול שלוש חיות של המשחק',go:from(GO.forest),best:()=>REC('lanes')},{id:'memory',name:'זיכרון הלהקה',line:'מוצאים זוגות, לבד או ביחד',go:from(()=>H.memory.menu()),best:()=>REC('memory')}].map(g=>({...g,img:'assets/art/game_'+g.id+'.webp'}));
+const GAMES=[{id:'market',name:'דרך השוק',line:'רצים, קופצים ואוספים מטבעות',go:from(GO.market),best:()=>REC('market')},{id:'forest',name:'מרוץ היער',line:'מרוץ מסלולים מול שלוש חיות של המשחק',go:from(GO.forest),best:()=>REC('lanes')},{id:'memory',name:'זיכרון הלהקה',get line(){return !window.KFAMILY?'מוצאים זוגות, לבד או ביחד':KMODES()?'חדר חברים · 2–4 במכשירים נפרדים':'מוצאים זוגות, מול החיה שלכם'},go:from(()=>H.memory.menu()),best:()=>REC('memory')}].map(g=>({...g,img:'assets/art/game_'+g.id+'.webp'}));
 /* the score board in the games court (board.js): it shows the best runs and opens the full list */
 const BOARD=KBOARD.stand(K);const openBoard=()=>H.race.board();
 /* ---------- the action button ---------- shows the one thing that can be done here */
