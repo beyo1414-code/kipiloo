@@ -1,0 +1,19 @@
+/* What Ben's dashboard is made of (1.1.2027). Only in the family version, and only sums: seconds of real play, visits, rounds, coins in and out, what was tried on and bought. No list of actions and no free text.
+   Real play = the game is on the screen, it is not paused, and somebody touched it in the last minute. KSTAT.n(key, how many) from anywhere; the rest is watched from here, so the games know nothing of it. */
+window.KSTAT=(()=>{
+'use strict';
+const SID=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-6),REST=60000;let A=null,C={},act=0,touch=Date.now(),coin=null,love=null,last='',at=0,busy=false,game='',done='',doneAt=0,hit='',look=0;
+const n=(k,v=1)=>{if(v>0)C[k]=Math.min(1e5,(C[k]||0)+Math.round(v))},KEY=()=>'kipiloo.stat.'+KCLOUD.me.id,body=c=>document.body.classList.contains(c);
+/* which game draws now */
+const which=()=>body('mem')?'memory':A.W&&A.W.lanes&&A.W.lanes.on||A.W&&A.W.forest&&A.W.forest.on?'lanes':'market',where=()=>!A.away?'city':body('racing')||body('mem')?which():body('yard')?'yard':body('btq')?'shop':'city';
+const hearts=()=>{const b=(A.save.yard||{}).by||{};let s=0;for(const k in b)s+=+b[k].fr||0;return s},crash=()=>{try{const h=JSON.parse(localStorage.getItem('kipiloo.hits')||'[]')[0];return h?h.why+':'+h.seed+':'+h.d:''}catch(e){return ''}};
+/* every game says to the pause when a round begins and ends (pause.js); what stands on the screen right after tells an end from a walk-out */
+function began(){if(game)ended(false);game=which();n('go:'+game);if(window.KROOM&&KROOM.on)n('duo:'+game);if(done===game&&Date.now()-doneAt<60000)n('re:'+game);done='';hit=crash()}
+function ended(ok){if(!game)return;n((ok?'end:':'quit:')+game);if(ok){done=game;doneAt=Date.now()}if(ok&&game==='market'){const h=crash();if(h&&h!==hit)n('by:'+h.split(':')[0].replace(/[^a-z]/g,''))}game=''}
+function hook(){const P=window.KPAUSE,set=P.set;P.set=x=>{set(x);if(x){clearInterval(look);began()}else if(game){/* after a crash the table comes a moment later */let k=0;clearInterval(look);const see=()=>{const r=document.getElementById('race'),t=!!(r&&r.classList.contains('end')&&r.querySelector('.total,.mends'));if(t||!A.away||++k>25){clearInterval(look);ended(t)}};look=setInterval(see,150)}};
+ if(window.KGEAR){const b=KGEAR.buy;KGEAR.buy=(...a)=>{const r=b(...a);if(r==='ok')n('buy:'+a[1]);return r}}}
+function tick(){if(!A)return;/* coins and hearts: what changed since the last second */const s=+A.save.silver||0,h=hearts();if(coin!==null&&s!==coin)n(s>coin?'in':'out',Math.abs(s-coin));coin=s;if(love!==null&&h>love)n('love',h-love);love=h;
+ const on=!document.hidden&&Date.now()-touch<REST&&!(window.KPAUSE&&KPAUSE.held);if(on){act++;n('sec:'+where())}const st=(on?'on':'idle')+where(),t=Date.now();if(document.hidden)return;if(t-at>(on?30000:60000)||st!==last&&t-at>6000)send(on?'on':'idle')}
+function keep(){try{localStorage.setItem(KEY(),JSON.stringify({C,act}))}catch(e){}}
+async function send(st){if(busy||!KCLOUD.me||window.KFROZEN)return;busy=true;at=Date.now();last=st+where();const c=C,a=act;C={};act=0;try{await KCLOUD.rpc('track',{p:{s:SID,w:where(),st,a,c}})}catch(e){/* no line: it goes with the next one */for(const k in c)C[k]=(C[k]||0)+c[k];act+=a}finally{busy=false;keep()}}
+return {n:(k,v)=>{if(A)n(k,v)},ready(a){if(!window.KCLOUD||!KCLOUD.me)return;A=a;try{const o=JSON.parse(localStorage.getItem(KEY())||'null');if(o&&o.C)C=o.C}catch(e){}hook();for(const e of ['pointerdown','pointermove','keydown'])addEventListener(e,()=>{touch=Date.now()},{capture:true,passive:true});setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(document.hidden)send('off');else{touch=Date.now();at=0}});addEventListener('pagehide',()=>{if(game)n('quit:'+game),game='';keep();send('off')});setTimeout(()=>send('on'),1500)},get now(){return {C,act,game}}}})();

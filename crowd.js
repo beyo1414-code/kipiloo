@@ -14,7 +14,7 @@ async function open(){clearTimeout(timer);if(!want||ws||document.hidden)return;l
   if(d.event==='phx_reply'){if(d.ref!==c.ask)return;c.ask='';if(d.payload&&d.payload.status==='ok'){tries=0;c.on=true;c.h.join&&c.h.join()}else{KNET.why=JSON.stringify(d.payload&&d.payload.response||'').slice(0,200);later(c,8000)}}
   else if(d.event==='broadcast'){const p=d.payload;if(p&&p.event&&p.payload&&typeof p.payload==='object')c.h.say(p.event,p.payload)}
   else if(d.event==='phx_close'||d.event==='phx_error'||d.event==='system'&&d.payload&&d.payload.status==='error'){if(d.event==='system')KNET.why=String(d.payload.message).slice(0,200);if(c.on){c.on=false;c.h.drop&&c.h.drop()}later(c,3000)}};
- s.onclose=s.onerror=()=>{if(s!==ws)return;ws=null;clearInterval(beat);for(const c of C.values()){if(c.on){c.on=false;c.h.drop&&c.h.drop()}}try{s.close()}catch(e){}again()}}
+ s.onclose=s.onerror=()=>{if(s!==ws)return;ws=null;clearInterval(beat);for(const c of C.values()){if(c.on){c.on=false;c.h.drop&&c.h.drop();if(window.KSTAT&&!document.hidden)KSTAT.n('drop')}}try{s.close()}catch(e){}again()}}
 function again(){clearTimeout(timer);if(want)timer=setTimeout(open,Math.min(15000,800*2**Math.min(5,tries++))*(.8+Math.random()*.4))}
 function shut(){const s=ws;ws=null;clearInterval(beat);clearTimeout(timer);for(const c of C.values())if(c.on){c.on=false;c.h.drop&&c.h.drop()}if(s)try{s.close()}catch(e){}}
 /* in the background the phone closes the line anyway; coming back opens it again */document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)shut()},3000);else{tries=0;open()}});addEventListener('online',()=>{tries=0;open()});addEventListener('pageshow',e=>{if(e.persisted){shut();open()}});
