@@ -43,14 +43,59 @@ function places(F,k){const L=F.filter(p=>p.hi&&p.hi[k]&&Number.isFinite(+p.hi[k]
 function gap(L,k){const me=L.find(x=>x.p.me);if(!me)return '';if(me.r===1){const n=LOWER(k)?kind(k)==='time'?'מתחת ל־'+val(k,me.h.v):'ב־'+fmt(me.v-1)+' ניסיונות':'ב־'+fmt(me.v+1);return (L.filter(x=>x.r===1).length>1?'אתם במקום הראשון, יחד עם עוד אחד! ':'אתם במקום הראשון! ')+'השיא הבא שלכם: '+n}
  const up=L.filter(x=>x.r<me.r),to=me.r>3?up.filter(x=>x.r<=3).pop():up[up.length-1],d=Math.abs(me.v-to.v)+1,where=me.r>3?'ואתם בשלישייה!':'ואתם במקום '+PL[to.r]+'!';return kind(k)==='time'?'עוד '+(d/100).toFixed(2)+' שניות פחות '+where:kind(k)==='turns'?'עוד '+(d===1?'ניסיון אחד':d+' ניסיונות')+' פחות '+where:'עוד '+fmt(d)+' נקודות '+where}
 const css2=document.createElement('style');css2.textContent=`#race .pod{display:grid;grid-template-columns:1fr 1.18fr 1fr;align-items:end;gap:7px;margin:12px 0 9px}#race .pod>div{min-width:0;position:relative;padding:8px 4px 9px;border-radius:18px 18px 12px 12px;background:linear-gradient(#24566a,#123040);border:2px solid #9fb6c4;text-align:center}#race .pod .n1{padding-top:14px;padding-bottom:20px;border-color:#ffd35a;background:linear-gradient(#7a5a1c,#2a3a3c)}#race .pod .n3{border-color:#d99a63}#race .pod .no_{opacity:.45;border-style:dashed}#race .pod .pf{margin:0 auto 4px;width:52px;height:52px}#race .pod .n1 .pf{width:68px;height:68px;border:3px solid #ffd35a}#race .pod b{display:block;font:bold 15px/1.2 Arial;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#race .pod strong{display:block;margin-top:2px;font:bold 17px Arial;color:#ffe6a6;direction:rtl}#race .pod em{position:absolute;top:-13px;left:50%;transform:translateX(-50%);min-width:26px;height:26px;border-radius:13px;display:grid;place-items:center;font:bold 15px Arial;background:#d6dee8;color:#10283a}#race .pod .n1 em{background:#ffd35a}#race .pod .n3 em{background:#e0a06a}#race .pod svg{display:block;width:38px;height:24px;margin:0 auto 1px}#race .pod .me_{box-shadow:0 0 0 2px #5fe6d6}#race .rw.me_{box-shadow:0 0 0 2px #5fe6d6}
-#race .mybar{position:sticky;bottom:78px;z-index:2;margin:10px 0 0;padding:10px 12px;border-radius:18px;border:2px solid #5fe6d6;background:#0f3b47f7;text-align:right;color:#fff;font:15px/1.4 Arial}#race .mybar b{font:bold 18px Arial;color:#fff}#race .mybar strong{float:left;font:bold 19px Arial;color:#ffe6a6}#race .mybar div{color:#aef3e8;font-weight:bold}#race .mybar i{font-style:normal;color:#ffd66e;font-weight:bold;display:block}#race .seg.sm{margin:6px 0}#race .seg.sm button{min-height:40px;font-size:14px;padding:0 4px}#race .upd{font:13px Arial;color:#a9cfca;margin:2px 0 0}`;document.head.appendChild(css2);
+#race .mybar{position:sticky;bottom:78px;z-index:2;margin:10px 0 0;padding:10px 12px;border-radius:18px;border:2px solid #5fe6d6;background:#0f3b47f7;text-align:right;color:#fff;font:15px/1.4 Arial}#race .mybar b{font:bold 18px Arial;color:#fff}#race .mybar strong{float:left;font:bold 19px Arial;color:#ffe6a6}#race .mybar div{color:#aef3e8;font-weight:bold}#race .mybar i{font-style:normal;color:#ffd66e;font-weight:bold;display:block}#race .seg.sm{margin:6px 0}#race .seg.sm button{min-height:40px;font-size:14px;padding:0 4px}#race .upd{font:13px Arial;color:#a9cfca;margin:2px 0 0}
+#race .card.scores{padding-top:12px}
+#race .scores .cup{height:65px;margin:0 auto 3px}
+#race .scores .seg{background:none;border-radius:0;border-bottom:1px solid #ffffff30;gap:0;margin:3px 0 10px;padding:0}
+#race .scores .seg button{border-radius:0;box-shadow:none;color:#b5c4e3}
+#race .scores .seg .on{color:var(--gold);background:none;box-shadow:inset 0 -3px var(--gold)}
+#race .scores .games{gap:5px}
+#race .scores .games button{background:none;box-shadow:none;color:#cfdbf7;padding:4px 1px;border:1px solid transparent;border-radius:15px;flex-direction:column;gap:2px;font-size:13px}
+#race .scores .games button.on{background:#355082;color:#fff;border-color:#88b5da}
+#race .scores .pod{margin:10px 0 12px;gap:0;padding-top:5px;background:radial-gradient(ellipse at bottom,#65499499,transparent 74%)}
+#race .scores .pod>div{padding:0 0 13px;border:0;background:none;box-shadow:none;isolation:isolate;--rim:#c2daf0;--block:#465e8d}
+#race .scores .pod .n1{padding-bottom:30px;--rim:#ffda76;--block:#a05928}
+#race .scores .pod .n3{--rim:#ffa97c;--block:#814258}
+#race .scores .pod>div:before{content:'';position:absolute;inset:auto 0 0;height:66px;border-radius:12px 12px 4px 4px;box-shadow:inset 0 4px var(--rim),inset 0 8px #ffffff38,0 4px #0003;background:linear-gradient(var(--block),#152345);z-index:-1}
+#race .scores .pod .n1:before{height:83px}
+#race .scores .pod .pf{width:clamp(48px,15vw,64px);height:auto;aspect-ratio:1;margin:0 auto 9px;border:3px solid var(--rim);box-shadow:0 4px 0 #0d1a39,0 0 20px #6697df66}
+#race .scores .pod .n1 .pf{width:clamp(58px,18vw,80px);box-shadow:0 4px #8c451e,0 0 22px #ffb73399}
+#race .scores .pod em{background:var(--rim);top:auto;bottom:58px;left:27%;min-width:23px;height:23px;box-shadow:0 2px #101837}
+#race .scores .pod .n1 em{bottom:75px}
+#race .scores .pod svg{margin-bottom:-4px;transform:rotate(-9deg)}
+#race .scores .pod b{padding-inline:4px;font-size:14px}
+#race .scores .pod strong{font:900 clamp(13px,4vw,17px)/20px system-ui;overflow-wrap:anywhere;color:var(--rim)}
+#race .scores .pod .me_ b{color:#95fff5}
+#race .scores .pod .me_:after{content:'אני';position:absolute;right:5%;bottom:60px;background:#94f6e9;color:#092747;font:bold 12px Arial;border-radius:10px;padding:2px 5px}
+#race .scores .pod .n1.me_:after{bottom:77px}
+#race .scores .rw{background:none;border-radius:0;border-bottom:1px solid #ffffff20}
+#race .scores .rw.me_{box-shadow:none;background:#255372}
+#race .scores .rw div{overflow-wrap:anywhere}
+#race .scores .mybar{position:static;background:linear-gradient(90deg,#1d4964,#153555);border:0;border-right:4px solid #70e6db;border-radius:6px;padding:8px 10px}
+#race .scores .upd{font-size:12px;margin-top:6px}
+#race .scores .row{margin-top:9px}
+
+#race .scores .pod .no_{opacity:.6}
+#race .scores .pod .no_ b{color:#d6e6ff}
+#race .scores .pod .no_ .pf{border-color:#94aed0;box-shadow:none}
+#race .scores .vacant{margin:14px auto;padding:12px 0;background:radial-gradient(ellipse,#2b4671,transparent 75%);color:#cdf1ff;font:15px/1.5 system-ui}
+#race .scores .vacant b{display:block;font:900 19px system-ui;color:#ffe3a2}
+#race .scores .vacant .oi{width:56px;height:56px;filter:drop-shadow(0 3px 3px #0b1234)}
+#race .scores .pod strong{white-space:nowrap;font-size:clamp(12px,3.8vw,17px)}
+#race .scores .pod strong.long{font-size:clamp(11px,3.1vw,14px)}
+#race .scores .pod .n1.no_:before{background:linear-gradient(#516886,#152345)}
+#race .scores .pod .no_:before{box-shadow:inset 0 3px #9ab0c4}
+#race .scores .rw strong{max-width:46%;overflow-wrap:anywhere}
+@media(max-width:360px){#race .scores .games button{font-size:12px}#race .scores .pod .pf{width:45px}}
+`;document.head.appendChild(css2);
 const CROWN='<svg viewBox="0 0 38 24" aria-hidden="true"><path d="M3 21 1 5l9 7 9-11 9 11 9-7-2 16z" fill="#ffd35a" stroke="#8a5a14" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 let KEEP=null;const RK=()=>'kipiloo.rank.'+(window.KPLAYER||''),ranks_=()=>{try{return JSON.parse(localStorage.getItem(RK())||'{}')}catch(e){return {}}};
 /* o: {box, save, sfx, fromCity, game (market|lanes|memory), way, go(), exit(), goText} */
 function page(o){const net=!!window.KCLOUD;let fam=net,all=false,F=net&&KEEP&&KEEP.F||null,off=false,busy=false,dead=false,g=GAMES.find(k=>k.id===o.game)||GAMES[0],mw=(o.way||'').split(':'),solo=mw[1]==='solo',size=+mw[2]||12,rose='';
  const key=()=>g.id==='memory'?'mem:'+(solo?'solo':'pet')+':'+size:g.id;
  const family=()=>{const k=key();if(!F)return '<div class="none_">'+(off?'השיא שלכם שמור במכשיר.<br>נעדכן את המקום כשתחזרו לרשת.':'טוענים…')+'</div>';const L=places(F,k),me=L.find(x=>x.p.me),row_=x=>'<div class="rw p'+x.r+(x.p.me?' me_':'')+'"><b>'+x.r+'</b>'+face(HAVE[x.h.pet]?x.h.pet:'')+'<div>'+safe(x.p.name)+(x.p.me?' (אני)':'')+'<small>'+sub(k,x.h)+'</small></div><strong style="direction:rtl">'+val(k,x.h.v)+'</strong></div>';
-  const pod=[1,0,2].map(i=>{const x=L[i];return x?'<div class="n'+Math.min(3,x.r)+(x.p.me?' me_':'')+'"><em>'+x.r+'</em>'+(x.r===1?CROWN:'')+face(HAVE[x.h.pet]?x.h.pet:'')+'<b>'+safe(x.p.name)+'</b><strong>'+val(k,x.h.v)+'</strong></div>':'<div class="n'+(i+1)+' no_"><em>'+(i+1)+'</em>'+face('')+'<b>פנוי</b><strong>—</strong></div>'}).join('');
+  if(!L.length&&!off&&!busy)return '<div class="vacant">'+ico(g.icon)+'<b>מי יעלה ראשון לדוכן?</b>סיימו משחק כדי לקבוע את השיא הראשון</div>';
+  const pod=[1,0,2].map(i=>{const x=L[i];return x?'<div class="n'+Math.min(3,x.r)+(x.p.me?' me_':'')+'"><em>'+x.r+'</em>'+(x.r===1?CROWN:'')+face(HAVE[x.h.pet]?x.h.pet:'')+'<b title="'+safe(x.p.name)+'">'+safe(x.p.name)+'</b><strong class="'+(val(k,x.h.v).length>9?'long':'')+'">'+val(k,x.h.v)+'</strong></div>':'<div class="n'+(i+1)+' no_"><em>'+(i+1)+'</em>'+face('')+'<b>פנוי</b><strong>—</strong></div>'}).join('');
   if(me&&!busy){const R=ranks_(),was=R[k];if(was&&was>me.r)rose='עליתם ממקום '+was+' ל־'+me.r+'!';if(was!==me.r){R[k]=me.r;try{localStorage.setItem(RK(),JSON.stringify(R))}catch(e){}}}
   return '<div class="pod">'+pod+'</div>'+(L.length>3?'<div class="rows">'+L.slice(3,10).map(row_).join('')+'</div>':'')+'<div class="mybar">'+(me?'<strong>'+val(k,me.h.v)+'</strong><b>מקום '+me.r+' מתוך '+L.length+'</b>'+(rose?'<i>'+rose+'</i>':'')+'<div>'+gap(L,k)+'</div>':'<b>עוד לא בלוח</b><div>סיימו סיבוב כדי להיכנס ללוח!</div>')+'</div><div class="upd">'+(off?'אין חיבור. השיא שלכם שמור במכשיר ויעודכן כשתחזרו לרשת':busy?'מעדכנים…':KEEP?'עודכן ב־'+new Date(KEEP.at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}):'')+'</div>'};
  const mineL=S=>{const L=WAYS.flatMap(w=>w.id==='memory'?['solo','pet'].flatMap(x=>SZ.map(([n,t])=>({k:'mem:'+x+':'+n,icon:w.icon,t:w.name+' · '+(x==='solo'?'לבד':'מול החיה')+' · '+t}))):[{k:w.id,icon:w.icon,t:w.name}]).filter(x=>(S.hi||{})[x.k]);return L.length?'<div class="rows">'+L.map(x=>{const h=S.hi[x.k];return '<div class="rw p1"><b>★</b>'+face(HAVE[h.pet]?h.pet:'')+'<div>'+x.t+'<small>'+sub(x.k,h)+'</small></div><strong style="direction:rtl">'+val(x.k,h.v)+'</strong></div>'}).join('')+'</div>':'<div class="none_">עוד אין שיאים. צאו לסיבוב ראשון!</div>'};
@@ -85,9 +130,9 @@ function stand(K){const {T,scene,renderer}=K,g=new T.Group;g.position.set(AT[0],
  for(const f of [0,Math.PI]){const w=new T.Group;w.rotation.y=f;cup.add(w);for(const [a,b,r] of [[-.075,.7,.028],[-.028,.735,.031],[.028,.735,.031],[.075,.7,.028]]){const o=add(new T.SphereGeometry(r,10,8),gold,a,b,.262,w);o.scale.set(.85,1.15,.55)}const j=add(new T.IcosahedronGeometry(.058,0),gem,0,.648,.25,w);j.scale.set(1.15,.92,.6)}
  /* soft shadow where the foot stands on the roof */{const q=add(new T.PlaneGeometry(.95,.7),new T.MeshBasicMaterial({map:cv(64,64,x=>{const b=x.createRadialGradient(32,32,4,32,32,32);b.addColorStop(0,'#000');b.addColorStop(1,'#0000');x.fillStyle=b;x.fillRect(0,0,64,64)}),transparent:true,opacity:.5,depthWrite:false}),0,2.515,.05);q.rotation.x=-HP}
  /* one gold name above it, always turned to the eye; hidden from far away, while a window is open and when a building is in between */
- const lab=new T.Sprite(new T.SpriteMaterial({map:cv(640,150,x=>{x.font='bold 96px Arial';x.textAlign='center';x.direction='rtl';x.lineJoin='round';x.shadowColor='#000a';x.shadowBlur=14;x.shadowOffsetY=5;x.lineWidth=20;x.strokeStyle='#0e2b40';x.strokeText('לוח משחקים',320,106);x.shadowColor='#0000';const b=x.createLinearGradient(0,30,0,116);b.addColorStop(0,'#fff0b8');b.addColorStop(.55,'#ffdc90');b.addColorStop(1,'#eda93a');x.fillStyle=b;x.fillText('לוח משחקים',320,106)}),transparent:true,depthTest:true,depthWrite:false,fog:false,toneMapped:false}));lab.scale.set(1.92,.45,1);lab.position.set(0,3.93,.1);lab.renderOrder=6;g.add(lab);
+ const name=t=>new T.Sprite(new T.SpriteMaterial({map:cv(640,150,x=>{x.font='bold 96px Arial';x.textAlign='center';x.direction='rtl';x.lineJoin='round';x.shadowColor='#000a';x.shadowBlur=14;x.shadowOffsetY=5;x.lineWidth=20;x.strokeStyle='#0e2b40';x.strokeText(t,320,106);x.shadowColor='#0000';const b=x.createLinearGradient(0,30,0,116);b.addColorStop(0,'#fff0b8');b.addColorStop(.55,'#ffdc90');b.addColorStop(1,'#eda93a');x.fillStyle=b;x.fillText(t,320,106)}),transparent:true,depthTest:true,depthWrite:false,fog:false,toneMapped:false})),lab=name('לוח משחקים');lab.scale.set(1.92,.45,1);lab.position.set(0,3.93,.1);lab.renderOrder=6;g.add(lab);
  const inv=new T.Matrix4,box=new T.Box3(new T.Vector3(-1.25,.35,-.35),new T.Vector3(1.25,3.7,.6)),ry=new T.Ray,hit=new T.Vector3;
- return {x:AT[0],z:AT[1],lab,cup,/* a finger anywhere on the board, its frame, roof or cup */touched(r){g.updateMatrixWorld();inv.copy(g.matrixWorld).invert();return !!ry.copy(r).applyMatrix4(inv).intersectBox(box,hit)},
+ return {x:AT[0],z:AT[1],kit:{gold,navy,teal,gem,std,cv,name},lab,cup,/* a finger anywhere on the board, its frame, roof or cup */touched(r){g.updateMatrixWorld();inv.copy(g.matrixWorld).invert();return !!ry.copy(r).applyMatrix4(inv).intersectBox(box,hit)},
   step(dt,p,busy){cup.rotation.y+=dt*.45;const d=Math.hypot(p.x-AT[0],p.z-AT[1]),want=!busy&&d<17?1:0,m=lab.material;m.opacity+=(want-m.opacity)*(1-Math.exp(-dt*6));lab.visible=m.opacity>.02}}}
 const HP=Math.PI/2;
 const api={hi,LOWER,places,gap,val,/* set by world-city.js: opens the game of one way to play */play:null,show:null,GAMES,DATA,page,list,face,ico,fmt,stand,AT,SIZE};return api;

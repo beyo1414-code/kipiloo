@@ -41,7 +41,16 @@ window.KPARTY=(()=>{
 'use strict';
 let L=null,A=null;const send=(p,code)=>KCROWD.send('inv',{to:p.i,c:code});
 return {ready(a,lanes){A=a;L=lanes},button:()=>'<button class="b" data-race style="color:#3b2208;background:linear-gradient(#ffe6a6,#f3b34c);border:2px solid #fff3cf">להזמין למרוץ היער</button>',
- wire(e,p,shut){const b=e.querySelector('[data-race]');if(b)b.onclick=()=>{A.SFX('tap');shut();L.party(null,()=>send(p,KROOM.code))}},
+ wire(e,p,shut){const b=e.querySelector('[data-race]');if(!b)return;
+ b.onclick=()=>{
+  A.SFX('tap');
+  const d=document.createElement('div');
+  d.innerHTML='<p></p><button class="b" data-send style="background:#ffda83;color:#362214">לפתוח ולהזמין</button><button class="b panel" data-cancel>ביטול</button>';
+  d.querySelector('p').textContent='לפתוח חדר במרוץ היער ולשלוח הזמנה ל'+p.n+'?';
+  b.replaceWith(d);
+  d.querySelector('[data-cancel]').onclick=()=>{A.SFX('tap');d.replaceWith(b);b.focus()};
+  d.querySelector('[data-send]').onclick=ev=>{ev.currentTarget.disabled=true;A.SFX('tap');shut();L.party(null,()=>send(p,KROOM.code))}
+ }},
  say(e,m,p){if(e!=='inv'||m.to!==KCROWD.me||!/^[A-Z0-9]{6}$/.test(m.c))return;if(KROOM.on&&KROOM.code===m.c)return;A.SFX('win');if(A.away||A.locked||KROOM.on){KCROWD.note(p.n+' מזמין אתכם למרוץ היער. קוד: '+m.c);return}
   const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),w=KCROWD.win('<div class="big"><img src="assets/art/hero_'+p.h+'.webp" alt=""><img src="assets/art/pet_'+p.pet+'.webp" alt=""></div><h2>'+esc(p.n)+' מזמין אתכם</h2><p>מרוץ היער ביחד, כל אחד בטלפון שלו.</p><button class="b" data-yes style="color:#3b2208;background:linear-gradient(#ffe6a6,#f3b34c);border:2px solid #fff3cf">מצטרפים!</button>','inv');w.querySelector('[data-x]').textContent='לא עכשיו';w.querySelector('[data-yes]').onclick=()=>{A.SFX('tap');KCROWD.shut();L.party(m.c)}},
  /* in the waiting room: whoever is here now and not in the room yet */list(v){if(!window.KCROWD||!KCROWD.on||v.p.length>3)return '';const P=KCROWD.all.filter(p=>!v.p.some(q=>q.name===p.n));return P.length?'<p style="margin:10px 0 4px">מי עוד כאן? נגיעה שולחת הזמנה:</p><div class="rinv">'+P.slice(0,6).map(p=>'<button class="panel" data-inv="'+p.i.replace(/[^\w-]/g,'')+'">'+p.n.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')+' +</button>').join('')+'</div>':''},

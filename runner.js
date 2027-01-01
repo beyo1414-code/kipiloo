@@ -52,6 +52,76 @@ const css=document.createElement('style');css.textContent=`
 #race .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}#race .nums div{border-radius:14px;background:#0a1c26aa;padding:8px 2px;font:13px Arial;color:#a9cfca}#race .nums b{display:block;font:bold 21px Arial;color:#fff;direction:ltr}#race .rec{color:#ffd35a;font:bold 17px Arial}
 #race .total{font:bold 56px/1.05 Arial;direction:ltr;color:#fff}#race .medal{display:inline-block;padding:4px 14px;border-radius:14px;font:bold 15px Arial;color:#10283a}
 #race ol{list-style:none;margin:4px 0 0;padding:0;font:15px Arial}#race li{display:flex;justify-content:space-between;padding:6px 12px;border-radius:10px;margin-top:4px;background:#0a1c2688}#race li.me{background:#f3b34c;color:#3b2208;font-weight:bold}#race li b{direction:ltr}
+/* The wayfinder uses the emblem of the destination arch. Keep the skyline clear. */
+#race .top{inset:0 0 auto;padding:max(12px,env(safe-area-inset-top)) 14px 26px;background:linear-gradient(#10133291,transparent)}
+#race .top .x,#race .top .c{background:linear-gradient(#30556b,#12263e);border:2px solid #ffe39d;color:#fff6db;box-shadow:0 3px #142539, inset 0 2px #ffffff40;box-sizing:border-box}
+#race .top .x{display:grid;place-items:center}
+#race .top .x:before{content:'';width:5px;height:17px;border-radius:2px;box-shadow:5px 0 #ffebae,-5px 0 #ffebae}
+#race .top .c{height:32px;margin-top:6px;padding:0 10px 0 0;font-size:16px;justify-self:end;gap:3px}
+#race .top .c img{width:35px;height:35px;margin-left:-6px;filter:drop-shadow(0 2px 2px #001d38)}
+#race .score{font:1000 clamp(27px,8.4vw,38px)/1.1 'Arial Rounded MT Bold',system-ui,sans-serif;letter-spacing:-1px;color:ivory;-webkit-text-stroke:4px #16293e;paint-order:stroke fill;text-shadow:0 4px #16293e}
+#race .mult{font:900 16px/1.1 system-ui;color:#40240d;border-radius:0;clip-path:polygon(0 6%,50% 0,100% 6%,91% 52%,100% 95%,50% 100%,0 95%,9% 52%);padding:3px 18px 6px;letter-spacing:0;-webkit-text-stroke:0}
+#race .mult i{background:#66f2db;height:3px}
+#race .low{inset:auto 0 0;padding:40px 14px max(13px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#081632d9);align-items:center}
+#race .low .bones{border:0;background:none;box-shadow:none;padding:0;gap:3px}
+#race .low .bones i{width:30px;height:30px;border-radius:50%;background-color:#122e4a;box-shadow:inset 0 0 0 1px #dfedff;opacity:.67}
+#race .low .bones i.on{opacity:1;box-shadow:inset 0 0 0 2px #ffda78}
+#race .pw{position:absolute;bottom:calc(100% - 29px);left:14px}
+#race .pw div{width:42px;height:42px}#race .pw img{width:35px;height:35px}
+#journey{display:flex;gap:8px;align-items:center;text-align:right;color:#fff;font:800 17px/1.25 system-ui,sans-serif;text-shadow:0 2px 3px #071325}
+#journey small{display:block;color:#ffdf96;font-size:13px;font-weight:700}
+#journey svg{width:50px;height:50px;filter:drop-shadow(0 2px 2px #091831)}
+#journey circle{stroke-linecap:round}
+#race .tip{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 99px)}
+@media(max-width:365px),(max-height:490px){
+ #journey svg{width:39px;height:39px}#journey{font-size:14px;gap:5px}#journey small{font-size:12px}
+ #race .low .bones i{width:25px;height:25px}
+ #race .top .c{font-size:13px;padding-right:6px}
+ #race .score{font-size:25px}#race .low{padding:12px 10px 7px}
+ #race .pw{bottom:100%}#race .tip{bottom:64px;left:98px;font-size:14px}
+}
+/* Night sky, cut ribbon and enamel buttons shared by the record book and race. */
+#race .card:is(.scores,.finish,.pick){
+ --gold:#ffdf8b;--ice:#a6f6ee;
+ background:radial-gradient(ellipse 80% 210px at 50% 0,#376fa3,transparent),linear-gradient(#232751,#112043 48%,#0b1c35);
+ border:2px solid #ffdb87;box-shadow:inset 0 0 0 3px #162039,inset 0 0 0 4px #e8ae574a,0 6px 0 #081328,0 15px 44px #020d218c;
+ border-radius:30px;padding:15px 14px 17px;isolation:isolate;font-family:system-ui,sans-serif
+}
+#race :is(.scores,.finish,.pick) h2{font:900 26px/1.2 system-ui,sans-serif;color:#fff0bb;letter-spacing:-.6px;text-shadow:0 3px #422755}
+#race :is(.scores,.finish,.pick) h2:before,#race :is(.scores,.finish,.pick) h2:after{content:'✦';display:inline-block;margin:0 12px;color:#ffcb70;font:18px system-ui;vertical-align:middle}
+#race :is(.scores,.finish,.pick) .go{font:900 18px system-ui;background:linear-gradient(#ffe896 0%,#ffc24d 53%,#fda837 54%,#ffbf50);border:2px solid #fff2bc;box-shadow:0 4px #a24f21,0 7px #08142f;color:#4d2718;border-radius:24px}
+#race :is(.scores,.finish,.pick) .back{background:#203960;border:1px solid #6485a5;box-shadow:0 3px #0b142e;border-radius:24px;color:#fff}
+#race :is(.scores,.finish,.pick) button:active{transform:translateY(2px)}
+#race .card.pick .row{margin-inline:-10px;background:linear-gradient(transparent,#0b1c35 20%)}
+#race .pick .mine{background:none;border:0;border-block:1px solid #ffdc824f;border-radius:0}
+#race .pick .pets button.on{background:radial-gradient(ellipse at top,#5374a9,#213862);border-color:var(--gold)}
+#race.end:has(.finish){background:#0b133664;touch-action:pan-y}
+#race .card.finish{touch-action:pan-y;overscroll-behavior:contain}
+#race .finish .crest{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px auto}
+#race .finish .crest .pf{width:72px;height:72px;border:3px solid var(--gold);box-shadow:0 3px 0 #925526}
+#race .finish .total{font:1000 clamp(29px,9vw,42px)/1.12 system-ui;color:ivory;text-shadow:0 3px #09132a;letter-spacing:-1px}
+#race .finish .land{color:var(--ice);font-size:14px;font-weight:700}
+#race .finish .medal{border-radius:0;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);padding:4px 24px}
+#race .finish .nums{gap:0;margin-bottom:0;padding-block:8px;border-block:1px solid #ffffff30}
+#race .finish .nums div{background:none;border-radius:0;padding:0;color:#c9daee}
+#race .finish .nums div+div{border-right:1px solid #ffffff24}
+#race .finish .nums b{font:800 clamp(15px,4.6vw,20px) system-ui;color:var(--gold)}
+#race .finish .said span{flex-basis:48px;height:48px}
+#race .finish .said div{background:none;color:#e1ecff;padding:3px}
+#race .finish .said b{color:var(--gold)}
+#race .finish .totrain *{white-space:normal}
+#race .finish .goal{color:var(--ice);text-align:right;background:none;border:0;margin:0;padding:0 5px}
+#race .finish .bond{margin:5px 0}
+#race .finish details{font:bold 15px Arial}
+#race .finish summary{cursor:pointer;color:#ffdf95;line-height:42px}
+#race .finish .row{margin:4px 0 9px}
+#race .finish .links{gap:6px;flex-wrap:wrap}
+#race .finish .links button{flex:1;min-height:44px;background:none;box-shadow:none;border:0;width:auto;margin:0;font:bold 14px Arial;padding:0;color:#acefe8}
+@media(max-width:360px){
+ #race .card:is(.scores,.finish,.pick){padding-inline:9px}
+ #race .finish .crest{gap:7px}
+ #race .finish .crest .pf{width:56px;height:56px}
+}
 body.racing header,body.racing #wallet,body.racing nav,body.racing #menuBtn,body.racing #dock,body.racing #ctx,body.racing #notice{display:none!important}`;
 document.head.appendChild(css);
 const ui=document.createElement('div');ui.id='race';document.body.appendChild(ui);
@@ -59,16 +129,32 @@ const q=s=>ui.querySelector(s),fmt=n=>Math.floor(n).toLocaleString('en-US'),coin
 /* pictures of the real models in the race, made by tests/make_race_icons.py */
 const pic=n=>'<img src="assets/art/ic_'+n+'.webp" alt="">',ICON={mag:pic('mag'),shield:pic('shield')};
 let shown={};const put=(k,v,f)=>{if(shown[k]!==v){shown[k]=v;f(v)}};
-function hud(){document.body.classList.add('racing');ui.className='on';ui.innerHTML='<div class="top"><button class="x panel" aria-label="יציאה">✕</button><div class="score"><span id="rS">0</span><br><span class="mult" id="rM"><span>×1</span><i></i></span></div><span class="c panel">'+coinImg()+'<b id="rCoins">0</b></span></div><div class="big"></div><div class="tip"></div><div class="low"><div class="bones panel" aria-label="עצמות לריצת ירח"><i></i><i></i><i></i></div><div class="pw"></div></div>';
+function hud(){document.body.classList.add('racing');ui.className='on';ui.innerHTML='<div class="top"><button class="x panel" aria-label="השהיה"></button><div class="score"><span id="rS">0</span><br><span class="mult" id="rM"><span>×1</span><i></i></span></div><span class="c panel">'+coinImg()+'<b id="rCoins">0</b></span></div><div class="big"></div><div class="tip"></div><div class="low"><div id="journey"></div><div class="bones panel" aria-label="עצמות לריצת ירח"><i></i><i></i><i></i></div><div class="pw"></div></div>';
  q('.x').onclick=()=>KPAUSE.open();shown={};KPAUSE.set({running:()=>state==='run'||state==='count',solo:()=>true,restart(){bank()?start(true):unsaved(()=>start(true))},leave(){bank()?close():unsaved(close)},text:()=>P.coins?'המטבעות שאספתם ('+P.coins+') יישמרו.':''})}
 /* leaving in the middle: the silver on the way is his, once; no record, no medal, no hearts */
 function bank(){if(state!=='run'&&state!=='count'&&state!=='gone')return true;state='gone';const c=P.coins;if(!c)return true;A.save.silver+=c;if(!A.writeSave()){A.save.silver-=c;return false}P.coins=0;return true}
 /* could not save what was collected: try again, or go on without it. Paid once at most, because the coins leave the pocket only with a good save */
 function unsaved(go){KPAUSE.set(null);ui.className='on end';ui.innerHTML='<div class="card"><h2>המטבעות לא נשמרו</h2><p>אין מקום לשמירה במכשיר. '+P.coins+' מטבעות מחכים.</p><div class="row"><button class="back panel">להמשיך בלעדיהם</button><button class="go">לנסות שוב</button></div></div>';q('.back').onclick=()=>{A.SFX('close');P.coins=0;go()};q('.go').onclick=()=>{if(bank()){A.SFX('tap');go()}else A.SFX('no')}}
-function drawHud(){put('s',Math.floor(P.score),v=>$('rS').textContent=fmt(v));put('c',P.coins,v=>$('rCoins').textContent=v);
+function drawHud(){
+ const d=Math.floor(P.s),z=zone(d),here=WORLDS[z],next=WORLDS[z+1];
+ put('world',z,()=>{
+  const panel=$('journey');if(!panel)return;
+  const icon=[null,
+   '<g fill="#ffa2c8">'+Array.from({length:5},(_,i)=>'<ellipse cx="25" cy="17" rx="5" ry="7" transform="rotate('+i*72+' 25 25)"/>').join('')+'<circle cx="25" cy="25" r="5" fill="#ffe294"/></g>',
+   '<path fill="#7fffee" d="M33 12a15 15 0 1 0 6 21A13 13 0 0 1 33 12"/><path fill="#fff6ba" d="m33 18 2 5 4 2-4 1-2 5-2-5-4-1 4-2z"/>',
+   '<g fill="#ffcd5b">'+Array.from({length:8},(_,i)=>'<path d="M25 8l3 7h-6z" transform="rotate('+i*45+' 25 25)"/>').join('')+'<circle cx="25" cy="25" r="8"/></g>'
+  ];
+  panel.innerHTML='<svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="22" stroke="#47607a" fill="#142840" stroke-width="5"/><circle class="arc" cx="25" cy="25" r="22" stroke="#ffe195" stroke-width="3.5" fill="none" pathLength="100" transform="rotate(-90 25 25)"/>'+icon[next?z+1:z]+'</svg><div>'+(next||here).name+'<small></small></div>'
+ });
+ put('journey',Math.floor(d/5),()=>{
+  const panel=$('journey');if(!panel)return;
+  panel.querySelector('small').textContent=next?'בעוד '+fmt(next.at-d)+' מ׳':fmt(d)+' מ׳ בריצה';
+  panel.querySelector('.arc').setAttribute('stroke-dasharray',(next?(d-here.at)/(next.at-here.at)*100:100)+' 100')
+ });
+ put('s',Math.floor(P.score),v=>$('rS').textContent=fmt(v));put('c',P.coins,v=>$('rCoins').textContent=v);
  {const e=$('rM').lastChild;e.style.width=(P.mult>=P.up.cap?100:P.mt*100)+'%'}put('m',P.mult,v=>{const e=$('rM');e.firstChild.textContent='×'+v;e.classList.remove('up');void e.offsetWidth;e.classList.add('up')});
  const n=P.super>0?Math.ceil(P.super/(RUN.superT+P.up.bone)*3):P.bones;put('b',(P.super>0?'s':'')+n,()=>{const e=q('.bones');e.classList.toggle('super',P.super>0);[...e.children].forEach((b,i)=>b.classList.toggle('on',i<n))});
- put('p',(P.mag>0?'m':'')+(P.shield?'s':''),()=>{q('.pw').innerHTML=(P.mag>0?'<div class="m" aria-label="מגנט">'+ICON.mag+'</div>':'')+(P.shield?'<div aria-label="מגן">'+ICON.shield+'</div>':'')});if(P.mag>0)q('.pw .m').style.setProperty('--p',P.mag/(RUN.magT+P.up.mag)*100+'%')}
+ put('p',(P.mag>0?'m':'')+(P.shield?'s':''),()=>{q('.pw').innerHTML=(P.mag>0?'<div class="m" aria-label="מגנט">'+ICON.mag+'</div>':'')+(P.shield?'<div class="guard" aria-label="מגן">'+ICON.shield+'</div>':'')});if(P.shield)q('.pw .guard').style.setProperty('--p',P.shield/12*100+'%');if(P.mag>0)q('.pw .m').style.setProperty('--p',P.mag/(RUN.magT+P.up.mag)*100+'%')}
 const big=(t,s)=>{const b=q('.big');if(b){b.textContent=t;b.className='big'+(s?' s':'')}};let tipT=0,bigT=0;const tip=(t,d=1.6)=>{const b=q('.tip');if(b)b.textContent=t;tipT=d},shout=t=>{big(t,1);bigT=1.1};
 /* the window before a run: choose an animal, see the records. menu('scores') = the score board (board.js); the board in the plaza opens it through board() */
 const GAME=KBOARD.GAMES[0];
@@ -78,9 +164,10 @@ function menu(page,fromCity,way){if(state==='run'||state==='count'||state==='dea
  mine_();const best=KBOARD.DATA.best(S,GAME),mine=KBOARD.DATA.pet(S,GAME,pet.id);
  ui.innerHTML='<div class="card pick"><img class="host" src="assets/faces/mayor.webp" alt="אלדור, ראש העיר"><h2>דרך השוק</h2><div class="sec"><span>בוחרים חיה</span><button class="link">'+KBOARD.ico('coin')+' לוח התוצאות ‹</button></div><div class="pets">'+PETS.filter(p=>!p.rival).map(p=>'<button data-p="'+p.id+'" '+(p.file?'':'disabled ')+'aria-pressed="'+(p===pet)+'" aria-label="'+p.name+(p.file?'':', בקרוב')+'" class="'+(p===pet?'on':'')+KOWN.cls(S,p.id)+'">'+KOWN.tag(S,p.id)+KBOARD.face(p.id)+'<span>'+(p.file?p.name:'בקרוב')+'</span></button>').join('')+'</div>'+window.KBOND.before(S,pet.id,'market')+
  '<div class="mine">'+KBOARD.face(pet.id,'xl')+'<div><small>שיא עם '+pet.name+'</small><b>'+(mine?fmt(mine.s):'—')+'</b></div><div><small>השיא האישי</small><b>'+(best?fmt(best.s):'—')+'</b></div></div>'+
- '<button class="totrain"><span>שדרוגים</span><b>מכפיל עד <bdi dir="ltr">×'+KTRAIN.cap(S)+'</bdi></b>'+(KTRAIN.can(S)?'<em>אפשר לשדרג!</em>':'')+' ‹</button><p>החליקו לצדדים, למעלה לקפיצה, למטה להתכופפות</p>'+(best?'<div class="sec"><span>הריצות הטובות שלי</span><small>'+KBOARD.DATA.where+'</small></div>'+KBOARD.list(S,GAME,3):'<div class="none_">'+KBOARD.ico('bone')+' שלוש עצמות מפעילות ריצת ירח<br>'+KBOARD.ico('shield')+' מגן סופג פגיעה אחת<br>עלו ברמפות ורוצו על גגות העגלות!</div>')+
- '<div class="row"><button class="back panel">לא עכשיו</button><button class="go">יוצאים לדרך!</button></div></div>';
- ui.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(!KOWN.may(b.dataset.p,menu))return;choose(PETS.find(p=>p.id===b.dataset.p));A.SFX('tap');menu()});q('.link').onclick=()=>{A.SFX('tap');menu('scores')};q('.totrain').onclick=()=>{A.SFX('tap');menu('train')};
+ '<p>החליקו לצדדים, למעלה לקפיצה, למטה להתכופפות</p>'+(best?'<div class="sec"><span>הריצות הטובות שלי</span><small>'+KBOARD.DATA.where+'</small></div>'+KBOARD.list(S,GAME,3):'<div class="none_">'+KBOARD.ico('bone')+' שלוש עצמות מפעילות ריצת ירח<br>'+KBOARD.ico('shield')+' מגן ל־12 שניות או עד פגיעה<br>עלו ברמפות ורוצו על גגות העגלות!</div>')+
+ (window.KTRYALL?'<div class="sec"><span>ניסיון: מאיפה מתחילים?</span></div><div class="seg" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'+WORLDS.map(w=>'<button data-from="'+w.at+'" class="'+(w.at===FROM?'on':'')+'">'+w.name+'</button>').join('')+'</div>':'')+
+ '<div class="row"><button class="back panel">לא עכשיו</button><button class="go">יוצאים לדרך!</button></div></div>';ui.querySelectorAll('[data-from]').forEach(b=>b.onclick=()=>{FROM=+b.dataset.from;A.SFX('tap');const t=ui.scrollTop;menu();ui.scrollTop=t});
+ ui.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(!KOWN.may(b.dataset.p,menu))return;choose(PETS.find(p=>p.id===b.dataset.p));A.SFX('tap');menu()});q('.link').onclick=()=>{A.SFX('tap');menu('scores')};
  {const w=q('[data-wolf]');if(w)w.onclick=()=>{choose(PETS.find(p=>p.id==='wolf2'));A.SFX('tap');menu()}}q('.back').onclick=out;q('.go').onclick=()=>{A.SFX('tap');start()}}
 function close(){state='off';KPAUSE.set(null);document.body.classList.remove('racing');ui.className='';ui.innerHTML='';A.takeover(null);A.lock(false);A.showWallet();if(K.onRaceEnd)K.onRaceEnd()}
 /* ---------- the bend: everything far away is moved sideways and down on the screen, so a straight road winds and has a horizon ---------- */
@@ -220,35 +307,142 @@ function build(done){
   K_.h=sz.y;K_.w=sz.x;K_.d=sz.z;K_.parts=[];root.traverse(o=>{if(!o.isMesh)return;const m=o.material;m.metalness=0;m.roughness=Math.max(m.roughness??1,.85);if(m.map)m.map.anisotropy=4;if(K_.front&&K_.cap<17&&k!=='stall')teal(m);bend(m);const inst=new T.InstancedMesh(o.geometry,m,K_.cap);inst.frustumCulled=false;inst.count=0;scene.add(inst);const base=N.clone().multiply(o.matrixWorld);K_.parts.push({inst,base});
    if(k==='gate'){/* the gate was made narrower than our road: its feet stood in the side lanes. Opened to 4.2 on each side (the outer lanes reach 3.4 with the animal), and what lies lower than the arch is moved out of the way */const sx=4.2/1.86*9.4/sz.y,g=plain_(o.geometry,base),a=g.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i)*sx;a.setX(i,a.getY(i)<sz.y*.47&&Math.abs(x)<4.2?(x<0?-4.2:4.2):x)}/* its threshold lay across the road like a bar: gone */{const ix=g.index?g.index.array:[...Array(a.count).keys()],out=[];for(let i=0;i<ix.length;i+=3){const t=[ix[i],ix[i+1],ix[i+2]];if(t.every(v=>a.getY(v)<sz.y*.47)&&Math.min(...t.map(v=>a.getX(v)))<0&&Math.max(...t.map(v=>a.getX(v)))>0)continue;out.push(...t)}g.setIndex(out)}inst.geometry=g;K_.parts[K_.parts.length-1].base=new T.Matrix4();K_.wide=1}
    if(k==='crates'){/* the crate stack on a lane is the same model, unpacked to plain numbers so it can be scaled */const s=Math.min(1.75/sz.y,2.1/sz.x);for(const [x,t] of [[-.43,0],[.43,Math.PI]])/* two stacks: as wide as what one runs into */{const fl=plain_(o.geometry,new T.Matrix4().makeTranslation(x,0,0).multiply(new T.Matrix4().makeRotationY(t)).multiply(new T.Matrix4().makeScale(s,s,s)).multiply(base));crateSrc.push({g:fl,m})}}});one()},null,e=>{console.warn('market race: '+k+' did not load',e);one()});
- loadPet(one)}
+ paintWorld=makeWorlds(sun);loadPet(one)}
 function loadPet(done){A.loader().load(A.assets+pet.file,g=>{while(skin.children.length)skin.remove(skin.children[0]);skin.add(g.scene);g.scene.scale.setScalar(pet.scale);g.scene.position.y=pet.y;g.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=false});A.vivid(g.scene,.2,1.3);
   g.scene.userData.board=2;if(window.KGEAR)KGEAR.dress(T,g.scene,pet.id,KGEAR.of(A.save,pet.id)).catch(()=>{});
   mixer=new T.AnimationMixer(g.scene);acts={};for(const c of g.animations)acts[c.name]=mixer.clipAction(c);curClip='';skin.userData.pet=pet.id;done()},null,done)}
 /* on the storm board he stands; the jumps and the turns are the same */const rides=()=>!!(skin&&skin.children[0]&&skin.children[0].userData.ride);
 function clip(n,once,rate=1){if(rides()){n=pet.idle;once=false;rate=1.5}const a=acts[n];if(!a||(curClip===n&&!once))return;a.reset().setEffectiveTimeScale(rate).setEffectiveWeight(1).setLoop(once?T.LoopOnce:T.LoopRepeat,once?1:Infinity);a.clampWhenFinished=!!once;a.play();if(curClip&&curClip!==n&&acts[curClip])acts[curClip].crossFadeTo(a,.09,false);curClip=n}
 /* ---------- the sides of the road: three places that follow each other, market street, gardens, forest ---------- */
-let stallN=-1,side=[],sideS=[0,0],backS=0,zoneS=0,sideN=0;const ZONE=280,zone=s=>Math.floor(Math.max(0,s)/ZONE)%3;
+let stallN=-1,side=[],sideS=[0,0],backS=0,zoneS=0,sideN=0;
+/* Two continuous crossings. Distances are metres from the market start.
+   Scenery uses its own deterministic layout, never the obstacle seed. */
+const WORLDS=[{at:0,name:'דרך השוק'},{at:2500,name:'עמק הפריחה'},{at:6000,name:'היער הקסום'},{at:10500,name:'קניון השמש'}];
+const zone=s=>WORLDS.reduce((z,w,i)=>s>=w.at?i:z,0);
+const gates=WORLDS.slice(1).map(x=>x.at);
+let paintWorld;
+function makeWorlds(sun){
+ const gold='#ffc358',teal='#195465',cream='#fff4ba';
+ const addMesh=(k,lit=false)=>{
+  const m=lit?new T.MeshBasicMaterial({vertexColors:true}):new T.MeshStandardMaterial({vertexColors:true,roughness:.72});
+  const o=new T.Mesh(k.geo(),bend(m));scene.add(o);return o
+ };
+ const gem=new T.OctahedronGeometry(1),ball=new T.SphereGeometry(1,7,5);
+ const arches=gates.map((at,i)=>{
+  const k=Kit(),glow=Kit(),jewel=['#ff8bb8','#51ffe8','#ffb039'][i],stone=['#9f4169','#273963','#9b3827'][i];
+  for(const side of [-1,1]){
+   const x=5.35*side;
+   k.add(new T.CylinderGeometry(.62,.88,4.8,10),stone,x,2.4);
+   for(const [y,w,h,c] of [[.4,1.05,.8,teal],[.9,.97,.25,gold],[4.45,.85,.3,gold],[4.88,1,.55,teal],[5.25,.98,.22,gold]])
+    k.add(new T.CylinderGeometry(w,w,h,10),c,x,y);
+   for(const dx of [-.36,.36])k.add(sbox(.12,3.3,.16),gold,x+dx,2.7,.69);
+   glow.add(gem,jewel,x,2.8,.82,0,0,0,.34,.86,.31);
+   k.add(new T.ConeGeometry(.81,1.5,8),stone,x,6.08);
+   glow.add(gem,cream,x,6.94,0,0,0,0,.19,.45,.19);
+  }
+  for(const [r,w,c] of [[5.35,.58,teal],[5.81,.15,gold],[4.86,.12,gold]]){
+   k.add(new T.TorusGeometry(r,w,8,36,Math.PI),c,0,5,0,0,0,0,1,.69,1);
+  }
+  for(let j=1;j<16;j++){
+   const a=Math.PI*j/16;
+   glow.add(gem,j%2?cream:jewel,5.34*Math.cos(a),5+3.68*Math.sin(a),.58,0,0,a-HP,.13,.26,.14);
+  }
+  k.add(new T.CylinderGeometry(1.22,1.22,.56,24),gold,0,8.6,.58,HP);
+  k.add(new T.CylinderGeometry(1.08,1.08,.6,24),stone,0,8.6,.62,HP);
+  if(i===2){
+   for(let j=0;j<12;j++){
+    const a=j*Math.PI/6;
+    glow.add(gem,j%2?cream:jewel,.73*Math.cos(a),8.6+.73*Math.sin(a),1,0,0,a,.23,.09,.14);
+    k.add(gem,gold,1.48*Math.cos(a),8.6+1.48*Math.sin(a),.6,0,0,a,.48,.19,.18);
+   }
+   glow.add(ball,'#ffde62',0,8.6,1,0,0,0,.47,.47,.18);
+  }else if(i)glow.add(new T.TorusGeometry(.65,.21,8,24,Math.PI*1.45),jewel,0,8.6,1,0,0,.9);
+  else for(let j=0;j<5;j++){const a=j*2*Math.PI/5;glow.add(ball,'#ffd2e8',.5*Math.cos(a),8.6+.5*Math.sin(a),1,0,0,a,.43,.26,.12)}
+  glow.add(gem,cream,0,8.6,1.16,0,0,0,.25,.3,.16);
+  const meshes=[addMesh(k),addMesh(glow,true)];
+  for(const o of meshes)o.position.z=-at;
+  return {at,meshes}
+ });
+ /* One repeating stretch of roadside flowers or lantern mushrooms per biome. */
+ const banks=[1,2,3].map(z=>{
+  const k=Kit(),glow=Kit();
+  for(let i=0;i<32;i++)for(const side of [-1,1]){
+   const x=side*(4.65+.75*(1+Math.sin(i*42+side))),y=.55+.52*(1+Math.sin(i*13+side)),d=-i*5-side;
+   if(z===1){
+    for(let j=0;j<3;j++)k.add(ball,['#ee68a3','#fff6f0','#ffa6bf'][j],x+.36*(j-1),.33+.09*j,d+j*.28,0,0,0,.42,.39,.5);
+   }else if(z===3){
+    // Layered sandstone mesas. Even the tips of the tilted crystals stay outside the road.
+    const H=6+6*(1+Math.sin(143*i+side)),X=side*(10+2*Math.cos(i+side));
+    const slab=(r,b,h,base,c)=>k.add(new T.CylinderGeometry(r,b,h,7),c,X,base+h/2,d,0,i);
+    slab(2.55,3.9,H*.64,0,'#b95438');
+    slab(2.58,2.7,H*.09,H*.64,'#ffae5b');
+    slab(2.17,2.52,H*.24,H*.73,'#d66b3e');
+    slab(2.46,2.48,H*.04,H*.97,'#ffbd6c');
+    for(let j=-1;j<=1;j++){
+     const h=(j?.63:1.25)*y;
+     k.add(gem,j?'#ea6529':'#ffb32d',side*5.4+j*.48,h*.38,d,0,0,-j*.36,.48,h*.75,.52);
+     glow.add(gem,'#fff2ac',side*5.4+j*.54,h*.77,d+.28,0,0,-j*.36,.06,h*.18,.07);
+    }
+   }else{
+    k.add(new T.CylinderGeometry(.12,.24,y,7),'#ad91cf',x,y/2,d);
+    k.add(ball,i%3?'#6063c2':'#219e9e',x,y,d,0,0,0,.66,.39,.66);
+    glow.add(new T.TorusGeometry(.58,.055,5,14),i%3?'#94fff0':'#fff7ab',x,y-.14,d,HP);
+    glow.add(gem,'#fff3a1',x,y+.57,d,0,0,0,.08,.16,.08)
+   }
+  }
+  const group=[addMesh(k),...(z>=2?[addMesh(glow,true)]:[])];
+  return group.flatMap(o=>{const other=o.clone();scene.add(other);return [o,other]})
+ });
+ const palettes=[['#b4d3dc','#ffffff','#ffffff','#f4eee2','#e9dcc6','#c3dba0','#ffe0a9'],['#ffcada','#ffe1f2','#ffdacb','#ffe3d6','#ffcabf','#acc878','#ffe6ce'],['#397887','#334473','#326885','#91b0b2','#617e95','#46657a','#cbc9ff'],['#ffb165','#ff985b','#e47151','#ffddbb','#f2ba88','#dd8549','#ffd599']].map(p=>p.map(c=>new T.Color(c)));
+ const targets=[scene.fog.color,skyM.material.color,hillM.material.color,...road.slice(0,3).map(r=>r.o.material.color),sun.color];
+ return s=>{
+  for(const a of arches)for(const o of a.meshes)o.visible=a.at>s-10&&a.at<s+VIEW;
+  const next=Math.min(gates.length,zone(s-43)+1),blend=T.MathUtils.smoothstep(s,gates[next-1]-42,gates[next-1]+42);
+  targets.forEach((c,j)=>c.copy(palettes[next-1][j]).lerp(palettes[next][j],blend));
+  for(let i=0;i<banks.length;i++)for(let j=0;j<banks[i].length;j++){
+   const o=banks[i][j],start=gates[i]+12;
+   const at=start+160*(Math.max(0,Math.floor((s-start-8)/160))+j%2);
+   o.visible=s+VIEW>at&&at+168>s&&(!gates[i+1]||at+160<gates[i+1]);
+   if(o.visible)o.position.z=-at;
+  }
+ }
+}
+
 function dressSides(to){let ch=false;
  for(let i=0;i<2;i++){const sd=i?1:-1;while(sideS[i]<to){ch=true;const s=sideS[i],z=zone(s),put=(k,ds,off,h,rot)=>side.push([k,s+ds,sd,off,h,rot]),flower=(ds,off,h)=>put(pick(['fl_blue','fl_gold','fl_pink']),ds,off,h*(.85+rnd()*.3));
    if(z===0){const k=pick(['cottage','carpentry','clothes_shop','cottage','animal_house','stall']);if(k==='stall'&&(stallN=(stallN+1)%4)<3){const a=['baskets','spool','bear'][stallN];put(a,2.6,.5,a==='baskets'?3.1:2.5);flower(1,.35,.95);flower(4.6,.35,.95);put('tree',4,6.5,6);sideS[i]+=6.4}
      else if(k==='stall'){put('stall',2.4,1.1,3.2);put(pick(['barrel','crates']),5,1.2,1.05);put('tree',3,6.5,6.4);sideS[i]+=7}else{const w=KINDS[k].w/KINDS[k].h*6.6;put(k,w/2,1.5,6.3+rnd());flower(.3,.3,.95);if(rnd()<.6)flower(w*.55,.25,.85);if(rnd()<.35)put('barrel',.9,.75,.85);if(rnd()<.6)put('pot',w-.5,.75,.8);if(rnd()<.3){put('tree',w+1.1,2.6,4.8+rnd()*.8,rnd()*6);sideS[i]+=w+2.1}else{put('flag',w+.35,.7,4.3);sideS[i]+=w+.8}}if((sideN++)%2)put('lantern',0,.55,3.5);else if(rnd()<.5)put('cr_aqua',0,.6,1.7,rnd()*6)}
    else if(z===1){put('fence',1.2,.9,.95);put('fence',3.5,.9,.95);put(pick(['blossom','tree','blossom']),2,3.6+rnd()*3,5+rnd()*1.6,rnd()*6);flower(.6,.15,.9);flower(2.4,.1,.85);if(rnd()<.6)flower(3.8,1.6,1.15);else put('bush',3.6,1.9,.9,rnd()*6);if(rnd()<.1)put('statue',1.4,1.6,3.2);if(rnd()<.12)put('well',2,4.6,2.6);if(rnd()<.35)put('lantern',0,.5,3.5);if(rnd()<.2)put('cottage',3,9,6.4);sideS[i]+=4.7}
+   else if(z===3){put('rocks',1,.74,1.1,rnd()*6);if(rnd()<.37)put('bush',2,.55,.75);sideS[i]+=4.5+rnd()*3}
    else{put(rnd()<.6?'pine':'tree',1,1.6+rnd()*2.4,5.6+rnd()*2.4,rnd()*6);put(rnd()<.7?'pine':'blossom',2.6,5+rnd()*5,6+rnd()*3,rnd()*6);put(pick(['mush','rocks','bush','bush']),2.2,.9+rnd()*.8,.6+rnd()*.7,rnd()*6);if(rnd()<.45)flower(.8,.25,.9);if(rnd()<.07)put('fox',2.8,.6,3.4);sideS[i]+=3.4+rnd()*1.6}}}
- while(backS<to){ch=true;for(const sd of [-1,1])side.push([rnd()<.5?'pine':'tree',backS+rnd()*4,sd,13+rnd()*10,7+rnd()*3.5,rnd()*6]);backS+=8.5}
- while(zoneS<to){ch=true;if(zoneS)side.push(zoneS/ZONE%3===1?['bell',zoneS,0,0,21,0]:['gate',zoneS,0,0,15,0]);zoneS+=ZONE}
+ while(backS<to){ch=true;if(zone(backS)<3)for(const sd of [-1,1])side.push([rnd()<.5?'pine':'tree',backS+rnd()*4,sd,13+rnd()*10,7+rnd()*3.5,rnd()*6]);backS+=8.5}
+ while(zoneS<to){ch=true;
+  if(zoneS&&zoneS<2300)side.push([zoneS%1120?'bell':'gate',zoneS,0,0,zoneS%1120?21:15,0]);
+  zoneS+=560}
  if(!ch)return;side=side.filter(o=>o[1]>P.s-14);
  for(const k in KINDS){const K_=KINDS[k];if(!K_.parts)continue;let n=0;for(const [kind,s,sd,off,h,rot] of side){if(kind!==k||n>=K_.cap||h<1.8&&s>P.s+75)continue;/* small things only when near */const sc=h/K_.h,r=K_.front?(sd<0?HP:-HP):k==='flag'?(sd<0?HP:-HP):K_.pic?0:rot||0,half=K_.front?K_.d*sc/2:K_.pic&&k!=='bell'?K_.w*sc/2:0;
    _m.compose(_p.set(k==='gate'||k==='bell'?0:sd*(HALF+.35+off+half),0,-s),_q.setFromAxisAngle(UP,r),_s.set(k==='gate'||k==='bell'?K_.wide:sc,sc,sc));for(const p of K_.parts)p.inst.setMatrixAt(n,_m2.multiplyMatrices(_m,p.base));n++}for(const p of K_.parts){p.inst.count=n;p.inst.instanceMatrix.needsUpdate=true}}}
 /* ---------- what is on the road ---------- */
 let obs=[],coinL=[],items=[],nextS=0,sinceItem=0,lastPat='';
-const ZERO={s:0,x:0,lane:0,y:0,vy:0,air:0,jumped:false,slide:0,dist:0,coins:0,score:0,mult:1,mt:0,age:0,maxMult:1,lvl:1,bones:0,allBones:0,super:0,mag:0,shield:false,safe:0,stum:0,v:RUN.v0,roll:0,pitch:0,land:0,wob:0,shake:0,buf:'',bufT:0,dust:0,dead:0,hold:0,base:0,cy:0,ry:0,why:''},P={...ZERO};
-const speedAt=d=>Math.min(RUN.v1,RUN.v0+d*RUN.ramp);
+const ZERO={s:0,x:0,lane:0,y:0,vy:0,air:0,jumped:false,slide:0,dist:0,coins:0,score:0,mult:1,mt:0,age:0,maxMult:1,lvl:1,bones:0,allBones:0,super:0,mag:0,shield:0,safe:0,stum:0,v:RUN.v0,roll:0,pitch:0,land:0,wob:0,shake:0,buf:'',bufT:0,dust:0,dead:0,hold:0,base:0,cy:0,ry:0,why:''},P={...ZERO};
+const speedAt=d=>Math.min(RUN.v1,RUN.v0+d*RUN.ramp)+Math.min(2,Math.max(0,(d-1500)/2250))+Math.min(2,Math.max(0,(d-6000)/7500));
 /* a wagon: a = where its front (near end) is now. mv: it rolls toward the animal, and its front meets it exactly at the planned place */
 function wagon(l,a,o={}){obs.push({t:'wagon',l,a,at:a,len:WLEN,ramp:!!o.ramp,mv:o.mv||0,h:o.deck?ROOF:COVER,key:'w'+(o.deck?'d':rnd()*3|0)+(o.ramp?'r':'-')})}
 const train=(l,a,n,o={})=>{for(let i=0;i<n;i++)wagon(l,a+i*(WLEN+WGAP),{...o,ramp:o.ramp&&!i});return a+n*(WLEN+WGAP)};
 const bar=(l,s)=>obs.push({t:'bar',l,s,key:'bar'}),ban=(l,s)=>obs.push({t:'ban',l,s,key:'ban'+(rnd()*3|0)}),crate=(l,s)=>obs.push({t:'crate',l,s,key:'crate'});
 const coin=(s,l,y=.75,g=y<2.3?0:y<3?ROOF:-1)=>coinL.push({s,x:l*LANE,y,g}),line=(s,l,n,y=.75,d=1.9)=>{for(let i=0;i<n;i++)coin(s+i*d,l,y)},arc=(s,l,b=0)=>{for(let i=-2;i<=2;i++)coin(s+i*1.75,l,b+.75+1.2*(1-(i/2.5)**2))},climb=(s,l)=>{for(let i=0;i<4;i++)coin(s+.8+i*1.5,l,ROOF*(.8+i*1.5)/RAMP+.75,-1)};
-const item=(k,s,l,y=1)=>items.push({k,s,x:l*LANE,y});
+const item=(k,s,l,y=1)=>{
+ if(k==='bone'){
+  if(s-lastBone<260||s<boneAfter)return;
+  lastBone=s;
+ }
+ items.push({k,s,x:l*LANE,y})
+};
+let lastBone=-Infinity,boneAfter=0;
+function restBones(){
+ boneAfter=P.s+15*speedAt(P.s+390);
+ for(const c of items)if(c.k==='bone'&&c.s<boneAfter){c.got=true;if(c.m){give(c.m);c.m=null}}
+}
 /* ready made pieces of road. Each gets its start s, the metres that pass in one second r and the level q 0..1, and gives back where it ends.
    Rule: there is always a way through, and always time to see it (tests/race_sim_test.js plays whole races) */
 const PATS={
@@ -271,6 +465,14 @@ const OPEN=[(s,r)=>{line(s,0,3);line(s+7,-1,3);return s+12},(s,r)=>PATS.roofs(s,
 let opened=0;
 function addRoad(){while(nextS<P.s+VIEW){if(opened<OPEN.length){const r=speedAt(nextS),k=opened++;nextS=OPEN[k](nextS,r)+(k?r*1.25:4);continue}
   const r=speedAt(P.dist+nextS-P.s),lv=Math.min(1,nextS/1500),list=['rowJump','rowJump','rowDuck','rowMix','roofs','roofs','calm'];if(nextS>220)list.push('rolling','slalom','hop','rolling');if(nextS>500)list.push('gauntlet','hop','slalom');
+  // Reserve the approach before selecting a pattern (even a full train must fit).
+  const crossing=gates.find(at=>nextS>=at-175&&nextS<at+70);
+  if(crossing){
+   line(nextS,0,Math.floor((crossing+62-nextS)/2.8),.75,2.8);
+   nextS=crossing+70;lastPat='';continue
+  }
+  if(nextS>=2500)list.push('rowMix','slalom');
+  if(nextS>=6000)list.push('gauntlet','rolling');
   let k;do k=pick(list);while(k===lastPat);lastPat=k;const s=nextS,e=PATS[k](s,r,lv);
   sinceItem+=e-s;if(sinceItem>230){sinceItem=0;item(pick(['mag','shield','bone']),e+r*.55,pick([-1,0,1]),1.05)}
   nextS=e+r*(1.05-.3*lv)+2}}
@@ -282,12 +484,12 @@ const wall=(l,s,y,not)=>obs.find(o=>o!==not&&o.t==='wagon'&&!o.gone&&o.l===l&&s>
 const beside=(o,sd)=>obs.some(k=>k!==o&&!k.gone&&k.l===o.l+sd&&(k.t==='wagon'?o.s>=k.a-.6&&o.s<=k.a+k.len+.3:Math.abs(k.s-o.s)<.6));
 function floorAt(s,x,y){let f=0;for(const o of obs){if(o.t!=='wagon'||o.gone||Math.abs(x-o.l*LANE)>WIDE)continue;const a=o.a;if(s>=a-.1&&s<=a+o.len+.1){if(y>=o.h-up())f=Math.max(f,o.h)}else if(o.ramp&&s>=a-RAMP&&s<a){const h=ROOF*(s-a+RAMP)/RAMP;if(y>=h-.6)f=Math.max(f,h)}}return f}
 /* ---------- a run ---------- */
-function reset(sd){for(const o of [...obs,...items])if(o.m)give(o.m);obs=[];coinL=[];items=[];seed=sd>>>0;Object.assign(P,ZERO);P.up=KTRAIN.kit(A.save);P.lvl=P.up.cap;nextS=9;opened=0;swept=0;lastX=0;sinceItem=0;lastPat='';side=[];sideS=[-12,-12];backS=-12;zoneS=0;sideN=0;stallN=-1;tipT=bigT=0}
+function reset(sd){for(const o of [...obs,...items])if(o.m)give(o.m);obs=[];coinL=[];items=[];seed=sd>>>0;Object.assign(P,ZERO);P.up=KTRAIN.kit(A.save);P.lvl=P.up.cap;nextS=9;opened=0;lastBone=-Infinity;boneAfter=0;swept=0;lastX=0;sinceItem=0;lastPat='';side=[];sideS=[-12,-12];backS=-12;zoneS=0;sideN=0;stallN=-1;tipT=bigT=0}
 function start(again){if(KTUT.need('market')&&!sim){KTUT.demo('market',()=>start(again));return}if(!scene||!loaded){if(loading)return;loading=true;q('.go').textContent='טוען…';const go=()=>{loaded=true;loading=false;start()};if(!scene)build(go);else loadPet(go);return}
  if(skin.userData.pet!==pet.id){loaded=false;start();return}
- runNo++;reset(seed_=Math.floor(Math.random()*4294967296));dressSides(VIEW);addRoad();for(const b of BITS){b.t=0;b.s.visible=false}
+ runNo++;reset(seed_=Math.floor(Math.random()*4294967296));if(window.KTRYALL&&FROM){/* only in the try-out: begin a little before the gate of a world */P.s=P.dist=FROM-130;nextS=P.s+9;sideS=[P.s-12,P.s-12];backS=P.s-12;swept=P.s}dressSides(P.s+VIEW);addRoad();for(const b of BITS){b.t=0;b.s.visible=false}
  hud();state='count';count=again?.45:1.9;clip(pet.idle);A.takeover(tick);place(1,0);if(!again)tip('החליקו: לצדדים, למעלה, למטה',4)}
-let count=0,runNo=0;
+let count=0,runNo=0,FROM=0;
 function jump(){P.vy=RUN.jump;P.slide=0;P.jumped=true;P.air=.01;A.SFX('leap');const up=RUN.jump/-RUN.grav,h=RUN.jump*up/2,dn=Math.sqrt(2*h/(-RUN.grav*RUN.fall));if(pet.leap&&acts[pet.leap])clip(pet.leap,true,acts[pet.leap].getClip().duration/(up+dn+.12))}
 function input(k){if(state!=='run')return;const d=k==='left'?-1:k==='right'?1:0;
  if(d){const l=Math.max(-1,Math.min(1,P.lane+d));if(l!==P.lane){P.lane=l;A.SFX('tap')}else P.wob=Math.max(P.wob,.18)}
@@ -305,18 +507,29 @@ addEventListener('keydown',e=>{if(state!=='run'&&state!=='count')return;const k=
 const WHY={bar:['shaked','שקד הגנן','נתקעתם במחסום! החליקו למעלה כדי לקפוץ מעליו.'],ban:['helper','סביון התופרת','היריעה שלי הייתה נמוכה! החליקו למטה כדי להתכופף.'],crate:['noga','נוגה הדוורית','אופס, הארגזים! עוברים נתיב כדי לעקוף אותם.'],wagon:['ruti','דודה רותי','זהירות מהעגלה! על עגלה בצבע טורקיז אפשר לעלות מהרמפה.'],side:['tamar','פרופסור תמר','שתי מכות מהצד ברצף. חכו רגע לפני שעוברים נתיב.'],rec:['mayor','אלדור, ראש העיר','שיא חדש! כל הכיכר דיברה על הריצה הזאת.'],out:['daughter','לירי','כבר חוזרים? נתראה בריצה הבאה!']};
 /* a straight hit: the shield takes it once, otherwise the run ends */
 function lose(o,why){if(P.safe>0||P.super>0){if(!o.gone&&o.t!=='wagon'){o.gone=true;burst(12,['#b57f4b','#8a5a34','#f0d9a8'])}return false}
- if(P.shield){P.shield=false;P.safe=P.up.shield;P.shake=.6;P.mt=0;P.mult=KTRAIN.down(P.mult);A.SFX('skill');shout('המגן הציל אתכם!');burst(16,['#8ff5e6','#ffffff','#b57f4b'],6);o.gone=true;return false}
+ if(P.shield){P.shield=0;P.safe=P.up.shield;P.shake=.6;P.mt=0;P.mult=KTRAIN.down(P.mult);A.SFX('skill');shout('המגן הציל אתכם!');burst(16,['#8ff5e6','#ffffff','#b57f4b'],6);o.gone=true;return false}
  note_(o,why);crash(why);return true}
 /* what ended the last runs, only on this device and with nothing about the child: to understand a hit that looked wrong */
 let seed_=0;function note_(o,why){if(sim)return;try{const k='kipiloo.hits',a=JSON.parse(localStorage.getItem(k)||'[]');a.unshift({seed:seed_,d:+P.dist.toFixed(1),why,at:+((o.t==='wagon'?o.a:o.s)-P.s).toFixed(2),lane:o.l,x:+P.x.toFixed(2),y:+P.y.toFixed(2),seen:!!o.m,crates:crateSrc.length>0,v:26});localStorage.setItem(k,JSON.stringify(a.slice(0,20)))}catch(e){}}
-/* every full second that he lives and runs is one more in the multiplier, up to the ceiling that was bought (train.js). Counted in the game's own time: the same at 30 and at 60 pictures a second, and nothing is added in a pause, in the countdown or after the end */
-function beat(dt){P.age+=dt;if(P.mult>=P.up.cap){P.mt=0;return}P.mt+=dt;while(P.mt>=1-1e-9&&P.mult<P.up.cap){P.mt=Math.max(0,P.mt-1);P.mult++;P.maxMult=Math.max(P.maxMult,P.mult);A.SFX('wish')}}
+/* Work in fractions of a second, carrying the remainder across levels. */
+const seconds=[0,2,3,4,5,7,9];
+function beat(dt){
+ P.age+=dt;
+ const rate=1+Math.max(0,P.up.cap-7)*.05;
+ let budget=dt*rate;
+ while(P.mult<P.up.cap){
+  const span=seconds[P.mult]||9,need=(1-P.mt)*span;
+  if(budget+1e-9<need){P.mt+=budget/span;return}
+  budget=Math.max(0,budget-need);P.mt=0;P.mult++;P.maxMult=Math.max(P.maxMult,P.mult);A.SFX('wish')
+ }
+ P.mt=0
+}
 function step(dt){if(auto)pilot();beat(dt);
- const sup=P.super>0;P.v=speedAt(P.dist)*(sup?1.3:1)*(P.age<3?1+P.up.dash:1)*(P.stum>RUN.stumbleT-.5*(1-P.up.back)?.72:1);const s0=P.s,ds=P.v*dt;P.s+=ds;P.dist+=ds;P.score+=ds*P.mult*(sup?2:1);
- for(const k of ['slide','bufT','safe','stum','mag'])P[k]=Math.max(0,P[k]-dt);
+ const sup=P.super>0;P.v=speedAt(P.dist)*(sup?1.3:1)*(P.stum>RUN.stumbleT-.5?.72:1);const s0=P.s,ds=P.v*dt;P.s+=ds;P.dist+=ds;if(!sim&&zone(s0)!==zone(P.s)){shout(WORLDS[zone(P.s)].name);A.SFX('wish')}P.score+=ds*P.mult*(sup?2:1);
+ for(const k of ['slide','bufT','safe','stum','mag','shield'])P[k]=Math.max(0,P[k]-dt);
  {const to=P.lane*LANE-P.x,mv=Math.max(-RUN.lane,Math.min(RUN.lane,to*14))*dt;P.x+=Math.abs(mv)>Math.abs(to)?to:mv}
  if(sup){P.super=Math.max(0,P.super-dt);if(!P.super&&P.hold<2.5&&obs.some(o=>!o.gone&&Math.abs(o.l*LANE-P.x)<1.3&&(o.t==='wagon'?o.a+o.len>P.s-1&&o.a-(o.ramp?RAMP:0)<P.s+P.v*.9:o.s>P.s-1&&o.s<P.s+P.v*.9))){P.super=.02;P.hold+=dt}
-  if(!P.super){P.hold=0;P.safe=1.5;P.vy=0;P.air=.2;coinL=coinL.filter(c=>c.y<3.5)}}
+  if(!P.super){restBones();P.hold=0;P.safe=1.5;P.vy=0;P.air=.2;coinL=coinL.filter(c=>c.y<3.5)}}
  for(const o of obs)if(o.mv)o.a=o.at+o.mv*Math.min(ROLL,Math.max(-60,o.at-P.s));
  /* up and down */
  const fl=P.super>0?3.1:floorAt(P.s,P.x,P.y);
@@ -330,7 +543,7 @@ function step(dt){if(auto)pilot();beat(dt);
    if(over&&P.super<=0){if(P.safe>0&&P.s>=a-1.5&&P.s<=b&&low)P.safe=Math.max(P.safe,.12);const body=P.s>=a-.35&&P.s<=b&&low,slope=o.ramp&&P.s>a-RAMP+2.2&&P.s<a-.35&&P.y<ROOF*(P.s-a+RAMP)/RAMP-.6;
     if(body||slope){if(o.was){if(lose(o,'wagon'))return}
      else if(P.safe<=0&&wall(o.l+(Math.sign(P.x-o.l*LANE)||1),P.s,P.y,o)){/* between two wagons: there is no way */if(lose(o,'wagon'))return}
-     else if(P.safe<=0){/* from the side: bumped back to the next lane; twice in a short time ends the run */if(P.stum>0&&P.stum<RUN.stumbleT-.35){if(lose(o,'side'))return}else if(!P.stum){P.stum=RUN.stumbleT;P.mult=1;P.mt=0;P.shake=.5;P.wob=.5;A.SFX('hit');tip('אוי! היזהרו מהצד של העגלה')}const sd=Math.sign(P.x-o.l*LANE)||1;P.x=o.l*LANE+sd*WIDE;P.lane=Math.max(-1,Math.min(1,o.l+sd))}}}
+     else if(P.safe<=0){/* from the side: bumped back to the next lane; twice in a short time ends the run */if(P.stum>0&&P.stum<RUN.stumbleT-.35){if(lose(o,'side'))return}else if(!P.stum){P.stum=RUN.stumbleT;P.mult=Math.max(1,P.mult-2);P.mt=0;P.shake=.5;P.wob=.5;A.SFX('hit');tip('אוי! היזהרו מהצד של העגלה')}const sd=Math.sign(P.x-o.l*LANE)||1;P.x=o.l*LANE+sd*WIDE;P.lane=Math.max(-1,Math.min(1,o.l+sd))}}}
    o.was=Math.abs(P.x-o.l*LANE)<WIDE;if(!o.done&&P.s>b)o.done=true;continue}
   if(P.s>o.s+.6)o.done=true;
   if(dx>(beside(o,Math.sign(P.x-o.l*LANE)||1)?LANE/2+.01:1.02)||o.s<s0-.35||o.s>P.s+.35||P.super>0)continue;
@@ -339,8 +552,8 @@ function step(dt){if(auto)pilot();beat(dt);
  const pull=P.mag>0||P.super>0;for(const c of coinL){if(c.got)continue;const d=c.s-P.s;if(pull&&d<13&&d>-3){const k=1-Math.exp(-dt*(d<7?11:3.5));c.s+=(P.s+.6-c.s)*k;c.x+=(P.x-c.x)*k;c.y+=(P.y+.7-c.y)*k}
   if(c.s>s0-.9&&c.s<P.s+.95&&Math.abs(c.x-P.x)<.95&&Math.abs(c.y-.65-P.y)<1.15){c.got=true;P.coins++;P.score+=10*P.mult;A.SFX('coin');for(let i=0;i<3;i++)bit(P.x+(Math.random()-.5)*.5,P.y+.8,-P.s-.8,(Math.random()-.5)*2.6,1.4+Math.random()*1.8,-P.v*.55,i%2?'#ffffff':'#ffe9b0',.32,.34,-4)}}
  for(const c of items){if(c.got||c.s<s0-.9||c.s>P.s+1||Math.abs(c.x-P.x)>1||Math.abs(c.y-.6-P.y)>1.35)continue;c.got=true;if(c.m){give(c.m);c.m=null}burst(10,['#fff3d6','#8ff5e6','#ffe08a'],3);
-  if(c.k==='bone'){P.allBones++;P.score+=100*P.mult;if(P.super<=0){P.bones++;A.SFX('orb');if(P.bones>=3){P.bones=0;P.super=RUN.superT+P.up.bone;P.slide=0;A.SFX('skill');shout('ריצת ירח!');clip(pet.run);line(P.s+20,P.lane,5,3.8);for(let i=0,l=P.lane;i<7;i++){l=l===0?pick([-1,1]):0;line(P.s+34+i*14,l,5,3.85)}}else tip(P.bones===2?'עוד עצם אחת לריצת ירח!':'עצם! שלוש מפעילות ריצת ירח')}else A.SFX('coin')}
-  else if(c.k==='mag'){P.mag=RUN.magT+P.up.mag;A.SFX('full');tip('מגנט! המטבעות באים אליכם')}else{P.shield=true;A.SFX('full');tip('מגן! הוא סופג פגיעה אחת')}}
+  if(c.k==='bone'){P.allBones++;P.score+=100*P.mult;if(P.super<=0){P.bones++;A.SFX('orb');if(P.bones>=3){P.bones=0;restBones();P.super=RUN.superT+P.up.bone;P.slide=0;A.SFX('skill');shout('ריצת ירח!');clip(pet.run);line(P.s+20,P.lane,5,3.8);for(let i=0,l=P.lane;i<7;i++){l=l===0?pick([-1,1]):0;line(P.s+34+i*14,l,5,3.85)}}else tip(P.bones===2?'עוד עצם אחת לריצת ירח!':'עצם! שלוש מפעילות ריצת ירח')}else A.SFX('coin')}
+  else if(c.k==='mag'){P.mag=RUN.magT+P.up.mag;A.SFX('full');tip('מגנט! המטבעות באים אליכם')}else{P.shield=12;A.SFX('full');tip('מגן ל־12 שניות או עד פגיעה')}}
  P.dust-=dt;if(P.dust<=0){P.dust=.06;if(P.super>0)bit(P.x+(Math.random()-.5)*.7,P.y+.1+Math.random()*.5,-P.s+.6,0,-.4,0,Math.random()<.5?'#c9b6ff':'#8ff5e6',.5,.6,0);else if(P.air<=0)bit(P.x+(Math.random()-.5)*.3,P.y+.08,-P.s+.4,(Math.random()-.5)*.6,.5+Math.random()*.5,-P.v*.3,'#e0d0ae',P.slide>0?.5:.3,.3,0)}
  if(tipT>0&&(tipT-=dt)<=0)tip('',0);if(bigT>0&&(bigT-=dt)<=0)big('');
  addRoad();if(P.s>swept+20||P.s<swept){swept=P.s;const drop=o=>{if(o.m){give(o.m);o.m=null}return false};obs=obs.filter(o=>(o.t==='wagon'?o.a+o.len:o.s)>P.s-10||drop(o));coinL=coinL.filter(c=>!c.got&&c.s>P.s-6);items=items.filter(c=>!c.got&&c.s>P.s-6||drop(c))}}
@@ -354,12 +567,22 @@ function crash(why){state='dead';P.why=why;P.dead=.001;P.shake=1;if(!sim)KPAUSE.
 const MEDAL=[[3000,'זהב','#ffd35a'],[1500,'כסף','#d6dee8'],[500,'ארד','#e0a06a']];/* metres, not points: training must not buy a medal (Ben, 29.12) */
 function finish(why){if(why==='out'){bank()?close():unsaved(close);return}if(state==='off'||state==='menu'||state==='end')return;state='end';KPAUSE.set(null);const d=Math.floor(P.dist),sc=Math.floor(P.score),S=A.save,me={s:sc,d,pet:pet.id,l:P.up.cap},R_=KBOARD.DATA.add(S,GAME,me),rec=R_.top[0]===me&&sc>150,paid=true;S.silver+=P.coins;KBOARD.hi(S,'market',{v:sc,d,pet:pet.id,cap:P.up.cap});if(rec)A.SFX('win');
  const sp=WHY[rec&&why!=='out'?'rec':why]||WHY.out,m=MEDAL.find(m=>d>=m[0]),nx=[...MEDAL].reverse().find(m=>d<m[0]),tr=KTRAIN.can(S);
- ui.className='on end';ui.innerHTML='<div class="card"><h2>'+(rec?'שיא חדש!':'סוף המרוץ')+'</h2><div class="total">'+fmt(sc)+'</div>'+(m?'<div class="medal" style="background:'+m[2]+'">מדליית '+m[1]+'</div>':'')+'<div class="said"><span><img src="assets/faces/'+sp[0]+'.webp" alt=""></span><div><b>'+sp[1]+'</b>'+sp[2]+'</div></div>'+(nx?'<p>עוד '+fmt(nx[0]-d)+' מטרים למדליית '+nx[1]+'</p>':'')+'<div class="nums"><div><b>'+fmt(d)+'</b>מטרים</div><div><b>'+P.coins+'</b>מטבעות</div><div><b>'+P.allBones+'</b>עצמות</div><div><b>×'+P.maxMult+'</b>מכפיל</div></div><div class="bondbox"></div><button class="totrain goal" data-go="train"><span>'+KTRAIN.goal(S)+'</span><b>‹</b></button><div class="rec">הריצות הטובות שלי</div><ol>'+R_.top.map((t,i)=>'<li'+(t===me?' class="me"':'')+'><span>'+(i+1)+'. '+(t===me?'עכשיו':fmt(t.d)+' מטרים')+'</span><b>'+fmt(t.s)+'</b></li>').join('')+'</ol><div class="row"><button class="back panel">חזרה לעיר</button><button class="go">עוד פעם!</button></div><div class="links"><button class="link" data-go="train">'+(tr?'✨ ':'')+'שדרוגים ‹</button><button class="link" data-go="scores">לוח התוצאות ‹</button></div></div>';
+ ui.className='on end';
+ ui.innerHTML='<div class="card finish"><h2>'+(rec?'שיא חדש!':'סוף המרוץ')+'</h2>'+
+  '<div class="crest">'+KBOARD.face(pet.id)+'<div><div class="total">'+fmt(sc)+'</div><div class="land">'+WORLDS[zone(d)].name+'</div></div></div>'+
+  (m?'<div class="medal" style="background:'+m[2]+'">מדליית '+m[1]+'</div>':'')+
+  '<div class="nums"><div><b>'+fmt(d)+'</b>מטרים</div><div><b>'+fmt(P.coins)+'</b>מטבעות</div><div><b>'+P.allBones+'</b>עצמות</div><div><b>×'+P.maxMult+'</b>מכפיל</div></div>'+
+  '<div class="said"><span><img src="assets/faces/'+sp[0]+'.webp" alt=""></span><div><b>'+sp[1]+'</b>'+sp[2]+'</div></div>'+
+  (nx?'<p>עוד '+fmt(nx[0]-d)+' מטרים למדליית '+nx[1]+'</p>':'')+
+  '<div class="bondbox"></div><button class="totrain goal" data-go="train"><span>'+KTRAIN.goal(S)+'</span><b>‹</b></button>'+
+  '<div class="row"><button class="back panel">חזרה לעיר</button><button class="go">שוב לדרך!</button></div>'+
+  '<div class="links"><button class="link" data-go="train">'+(tr?'שדרוג זמין':'שדרוגים')+'</button>'+(window.KCLOUD?'':'<button class="link" data-go="scores">לוח השיאים</button>')+'</div>'+
+  '<details><summary>הריצות הטובות שלי</summary><ol>'+R_.top.map((t,i)=>'<li'+(t===me?' class="me"':'')+'><span>'+(i+1)+'. '+(t===me?'עכשיו':fmt(t.d)+' מטרים')+'</span><b>'+fmt(t.s)+'</b></li>').join('')+'</ol></details></div>';
  if(paid)window.KBOND.finish(A,ui,{game:'market',pet:pet.id,d:P.dist});
- A.hud.more(ui,close,'market');q('.back').onclick=()=>{A.SFX('close');close()};q('.go').onclick=()=>{A.SFX('tap');start(true)};ui.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{A.SFX('tap');A.takeover(null);document.body.classList.remove('racing');state='menu';menu(b.dataset.go)})}
+ A.hud.more(ui,close,'market');ui.querySelectorAll('.allg').forEach(b=>q('.links').appendChild(b));q('.back').onclick=()=>{A.SFX('close');close()};q('.go').onclick=()=>{A.SFX('tap');start(true)};ui.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{A.SFX('tap');A.takeover(null);document.body.classList.remove('racing');state='menu';menu(b.dataset.go)})}
 /* ---------- drawing ---------- */
 const _c=new V,_l=new V;let spin=0,lastX=0;
-function place(snap,dt){const k=snap?1:1-Math.exp(-dt*12),fl=P.super>0?0:floorAt(P.s,P.x,P.y);
+function place(snap,dt){paintWorld(P.s);const k=snap?1:1-Math.exp(-dt*12),fl=P.super>0?0:floorAt(P.s,P.x,P.y);
  /* the body: turns its nose into a lane change and leans, lifts the nose on the way up and on a ramp, squashes on landing, goes low under a banner */
  const lat=snap||!dt?0:(P.x-lastX)/dt;lastX=P.x;const duck=P.slide>0&&P.air<=.02?1:0,slope=P.air<=0&&fl>.05&&fl<ROOF-.05;
  P.land=Math.max(0,P.land-dt*7);P.wob=Math.max(0,P.wob-dt);P.dead=P.dead?Math.min(1,P.dead+dt*3):0;
@@ -367,7 +590,7 @@ function place(snap,dt){const k=snap?1:1-Math.exp(-dt*12),fl=P.super>0?0:floorAt
  P.roll+=(roll-P.roll)*k;P.pitch+=(pitch-P.pitch)*k;const sq=P.land*.2,sy=duck?.55:1-sq,sxz=duck?1.12:1+sq*.5;
  skin.scale.set(sxz,sy,duck?1.22:sxz);P.ry=snap||P.air>0?P.y:P.ry+(P.y-P.ry)*(1-Math.exp(-dt*22));skin.position.set(P.x,P.ry-P.dead*.1+(P.super>0?Math.sin(spin*1.3)*.08:0),-P.s);skin.rotation.set(P.pitch,Math.PI-Math.atan2(lat,Math.max(5,P.v))*.75,P.roll);
  blob.position.set(P.x,fl+.05,-P.s);blob.rotation.set(-HP+(slope?.38:0),0,0);blob.scale.setScalar(Math.max(.4,1-(P.y-fl)*.25));
- halo.visible=P.shield||P.safe>0&&Math.sin(spin*7)>0;halo.position.set(P.x,P.y+.65,-P.s);
+ halo.visible=(P.shield>3||P.shield>0&&Math.sin(spin*5)>0)||P.safe>0&&Math.sin(spin*7)>0;halo.position.set(P.x,P.y+.65,-P.s);
  /* the camera: behind and above, follows most of the side movement, rises with the animal, opens with speed */
  const sp=(P.v-RUN.v0)/(RUN.v1-RUN.v0);P.cy=snap?P.y:P.cy+(P.y-P.cy)*(1-Math.exp(-dt*(P.air>0?3:7)));
  _c.set(P.x*.72,3.25+P.cy*.9,-P.s+4.25+sp*.7);cam.position.x=snap?_c.x:cam.position.x+(_c.x-cam.position.x)*(1-Math.exp(-dt*10));cam.position.y=_c.y;cam.position.z=_c.z;
@@ -396,11 +619,15 @@ function wrong(s0,x0){if(P.super>0||P.safe>0||state!=='run')return '';const side
 function simulate(sd,metres,wild,lvl=5){const a=A,st=state;A={SFX(){},save:{train:{market:{cap:lvl}}}};sim=true;auto=true;reset(sd);addRoad();state='run';let t=0,bumps=0,was=0;const bad={};while(state==='run'&&P.s<metres&&t<4000){if(wild&&Math.random()<wild)input(['left','right','left','right','up','down'][Math.random()*6|0]);const s0=P.s;step(1/60);t+=1/60;if(wild){const w=wrong(s0-1);if(w)bad[w]=(bad[w]||0)+1}if(P.stum>was)bumps++;was=P.stum}
  const at=o=>(o.t==='wagon'?o.a:o.s)-P.s,r={bad,seed:sd,m:Math.floor(P.dist),why:P.why,bumps,coins:P.coins,bones:P.allBones,mult:P.maxMult,score:Math.floor(P.score),lane:P.lane,x:+P.x.toFixed(2),y:+P.y.toFixed(2),near:P.why?obs.filter(o=>Math.abs(at(o))<18).map(o=>o.t+(o.ramp?'/ramp':o.mv?'/roll':'')+' lane '+o.l+' at '+at(o).toFixed(1)):[]};reset(1);A=a;state=st;sim=false;auto=false;return r}
 /* builds roads and asks for every rolling wagon: does its way, from its first place to its meeting place, touch something else on the lane */
-function overlaps(n,m){const a=A;A={SFX(){},save:{}};const out=[];for(let i=1;i<=n;i++){reset(i*7919);const all=[];for(let k=0;k<m;k+=40){P.s=P.dist=k;addRoad();}for(const o of obs)if(o.mv)for(const k of obs)if(k!==o&&k.l===o.l){const f=k.t==='wagon'?k.at-(k.ramp?RAMP:0):k.s,b=k.t==='wagon'?k.at+k.len:k.s;if(b>o.at&&f<o.at+ROLL*o.mv+o.len)out.push('seed '+i+' '+k.t+' '+(f-o.at).toFixed(1)+' after a rolling one at '+o.at.toFixed(0))}}reset(1);A=a;return out}
+function overlaps(n,m){const a=A;A={SFX(){},save:{}};const out=[];for(let i=1;i<=n;i++){reset(i*7919);const all=[];for(let k=0;k<m;k+=40){P.s=P.dist=k;addRoad();}for(const at of gates)for(const o of obs){
+  const near=o.t==='wagon'?o.at-(o.ramp?RAMP:0):o.s;
+  const far=o.t==='wagon'?o.at+o.len:near;
+  if(near<at+60&&far>at-40)out.push('seed '+i+' '+o.t+' in gate buffer at '+at)
+ }for(const o of obs)if(o.mv)for(const k of obs)if(k!==o&&k.l===o.l){const f=k.t==='wagon'?k.at-(k.ramp?RAMP:0):k.s,b=k.t==='wagon'?k.at+k.len:k.s;if(b>o.at&&f<o.at+ROLL*o.mv+o.len)out.push('seed '+i+' '+k.t+' '+(f-o.at).toFixed(1)+' after a rolling one at '+o.at.toFixed(0))}}reset(1);A=a;return out}
 /* one prepared situation: set(road) puts things on an empty road, moves = [[place s, swipe]...]. Tells whether the animal got past the given place */
-function scene_(o){const a=A,st=state,sv=[RUN.v0];A={SFX(){},save:{}};sim=true;reset(1);nextS=1e9;RUN.v0=o.v||12;P.lane=o.lane;P.x=o.lane*LANE;obs=[];coinL=[];items=[];o.set({wagon,train,bar,ban,crate});state='run';const mv=o.moves.slice(),bad={};let t=0,gap=0;
+function scene_(o){const a=A,st=state,sv=[RUN.v0];A={SFX(){},save:{}};sim=true;reset(1);nextS=1e9;RUN.v0=o.v||12;P.lane=o.lane;P.x=o.lane*LANE;obs=[];coinL=[];items=[];o.set({wagon,train,bar,ban,crate,item});state='run';const mv=o.moves.slice(),bad={};let t=0,gap=0;
  while(state==='run'&&P.s<o.to&&t<30){while(mv.length&&P.s>=mv[0][0])input(mv.shift()[1]);const s0=P.s;step(o.dt||1/60);t+=o.dt||1/60;const w=wrong(s0-1);if(w)bad[w]=(bad[w]||0)+1}
- const r={past:state==='run',why:P.why,s:+P.s.toFixed(1),lane:P.lane,bad};RUN.v0=sv[0];reset(1);A=a;state=st;sim=false;return r}
-return {ready(api){A=api},/* shared with the other mini games (forest.js): the window, the animals and the building tools */ui,pets:PETS,get pet(){return mine_()},set pet(p){choose(p)},kit:{Kit,sbox,cyl,leaf,coinGeo,HP,WOOD,DARKW,GOLD},menu:()=>menu(),board(way){if(state==='off')menu('scores',true,way)},train(){if(state==='off')menu('train',true)},close(){if(state!=='off')close()},get on(){return state!=='off'},
+ const r={shield:P.shield,bones:P.bones,past:state==='run',why:P.why,s:+P.s.toFixed(1),lane:P.lane,bad};RUN.v0=sv[0];reset(1);A=a;state=st;sim=false;return r}
+return {ready(api){A=api},/* shared with the other mini games (forest.js): the window, the animals and the building tools */ui,pets:PETS,get pet(){return mine_()},set pet(p){choose(p)},kit:{Kit,sbox,cyl,leaf,coinGeo,HP,WOOD,DARKW,GOLD},menu:()=>menu(),/* the station by the gate */train(){if(state==='off')menu('train',true)},board(way){if(state==='off')menu('scores',true,way)},train(){if(state==='off')menu('train',true)},close(){if(state!=='off')close()},get on(){return state!=='off'},
  test:{get s(){return {state,dist:P.dist,coins:P.coins,s:P.s,x:P.x,y:P.y,v:P.v,score:P.score,mult:P.mult,why:P.why}},input,start,finish,set auto(v){auto=v},sizes(){const o={wolf:0};for(const k in GEO)o[k]=GEO[k].attributes.position.count/3;for(const k in KINDS)o[k]=KINDS[k].parts.reduce((a,p)=>a+(p.inst.geometry.index||p.inst.geometry.attributes.position).count/3,0)+'x'+KINDS[k].parts[0].inst.count;skin.traverse(m=>{if(m.isMesh)o.wolf+=(m.geometry.index||m.geometry.attributes.position).count/3});return o},/* a transparent picture of one of the things, for the screen (tests/make_race_icons.py) */icon(k){const sc=new T.Scene,c=new T.PerspectiveCamera(24,1,.1,20),plain=m=>{const n=m.clone();n.onBeforeCompile=()=>{};n.customProgramCacheKey=()=>'icon';return n},m=k==='coin'?new T.Mesh(coins.geometry,plain(coins.material)):new T.Mesh(GEO[k]||(GEO[k]=MAKE[k]()),plain(itemM));m.rotation.set(0,k==='coin'?-.25:-.3,k==='bone'?.5:0);sc.add(m,new T.HemisphereLight(0xe6f3ff,0xc2ae77,1.7));const l=new T.DirectionalLight(0xffeccc,2.3);l.position.set(3,5,6);sc.add(l);c.position.z=k==='coin'?1.85:2.45;const S=192,rt=new T.WebGLRenderTarget(S,S,{samples:4});rt.texture.colorSpace=T.SRGBColorSpace;const bg=renderer.getClearAlpha();renderer.setClearAlpha(0);renderer.setRenderTarget(rt);renderer.clear();renderer.render(sc,c);const px=new Uint8Array(S*S*4);renderer.readRenderTargetPixels(rt,0,0,S,S,px);renderer.setRenderTarget(null);renderer.setClearAlpha(bg);rt.dispose();const cn=document.createElement('canvas');cn.width=cn.height=S;const x=cn.getContext('2d'),d=x.createImageData(S,S);for(let j=0;j<S;j++)d.data.set(px.subarray((S-1-j)*S*4,(S-j)*S*4),j*S*4);x.putImageData(d,0,0);return cn.toDataURL('image/png')},get side(){return side},get tris(){return renderer.info.render.triangles},get calls(){return renderer.info.render.calls},P,get obs(){return obs},clearRoad(){for(const o of [...obs,...items])if(o.m)give(o.m);obs=[];coinL=[];items=[];nextS=P.s+400},item,wagon,bar,simulate,/* the multiplier alone: its value after 0, 1, 2 ... seconds */beat(cap,secs,fps){const o={...P};Object.assign(P,ZERO);P.up=KTRAIN.kit({train:{market:{cap}}});const a=A;A={SFX(){}};const r=[P.mult];for(let s=1;s<secs;s++){for(let i=0;i<fps;i++)beat(1/fps);r.push(P.mult)}A=a;Object.assign(P,o);return r},scene:scene_,overlaps,/* for pictures: run ahead without drawing */skip(m){const a=A;A={...a,SFX(){}};while(state==='run'&&P.s<m)step(1/60);A=a;return P.why||P.s}}};
 };

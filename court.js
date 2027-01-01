@@ -39,8 +39,7 @@ const stone=std({map:block}),stone2=std({map:block,color:'#cdbb9c'}),joint=cv(51
  for(const s of [-1,1])for(let i=0;i<=9;i++){const a=-.5+1.12*i/9;BUSHES.push([C[0]+s*Math.cos(a)*7.65,C[1]+Math.sin(a)*7.65,.86])}
  /* cushions, so it reads as a place to sit */const cg=new T.SphereGeometry(1,14,8);for(const [s,a,r,k] of [[-1,.1,7.2,'#e28a3a'],[-1,.4,8.05,'#2f9c90'],[-1,-.22,8.05,'#f0c25a'],[1,.02,8.05,'#e28a3a'],[1,.3,7.2,'#f0c25a'],[1,-.3,7.2,'#2f9c90']]){const c=add(g,cg,std({color:k,roughness:1}),s*Math.cos(a)*r,r<7.6?.31:.57,Math.sin(a)*r);c.scale.set(.27,.13,.27);c.rotation.y=a}}
 /* flowers, benches and trees round it. Everything south of the middle is low: the camera stands there */
-for(const s of [-1,1]){pot(C[0]+s*4.9,C[1]+6.1,.95);pot(HALL[0]+s*3.05,HALL[1]+3.3,.92);
- if(s>0){prop('bench',C[0]+5.3,C[1]-5.6,1.15,-.6);BUSHES.push([C[0]+5.3,C[1]-5.6,.8])}/* on the other side stands the score board */
+for(const s of [-1,1]){pot(C[0]+s*4.9,C[1]+6.1,.95);pot(HALL[0]+s*3.05,HALL[1]+3.3,.92);/* beside the gate stand the score board and, across from it, the upgrades station */
  for(const [k,x,z,h] of [['bush',3.1,8.8,.62],['blooms',3.9,9.6,.55],['blooms',5.4,8.3,.6],['bush',7.2,6.5,.7],['blooms',8.5,5.6,.6],['mush',9.6,2.4,.55],['bush',9.7,-1.6,.95],['blooms',9.5,-3.4,.7],['bush',8.6,-5.4,1],['blooms',2.9,11.2,.5]])prop(k,C[0]+s*x,C[1]+z,h,x*s);
  for(const [k,x,z,h] of [['blossom',8.9,-1.1,4.9],['tree',12.4,-3.4,5.8],['blossom',12.2,4.6,4.4],['tree',5.6,-6.2,6],['pine',10.2,-7.6,6.6],['tree',15.6,3.2,5]]){const X=HALL[0]+s*x,Z=HALL[1]+z;prop(k,X,Z,h,x+s);BUSHES.push([X,Z,.55])}}
 lawnAt(HALL[0],HALL[1]+2,13,900,(x,z)=>!inside(x,z));

@@ -124,7 +124,7 @@ for(let i=0;i<0;i++){const side=i%4,x=side<2?(side?18.4:-18.4):(rand()-.5)*35,z=
 /* things that make the plaza feel lived in */
 {const l=add(new T.CircleGeometry(3,48),GROUND.lawn,32.5,-.008,-10,scene,false);l.rotation.x=-Math.PI/2;const k=add(new T.TorusGeometry(3.05,.11,6,48),mat('#d9c6a2'),32.5,.02,-10,scene,false);k.rotation.x=Math.PI/2}prop('well',32.5,-10,2.6,.4);BUSHES.push([32.5,-10,3.05]);
 for(const [x,z] of [[-7,8.4],[6.4,9.2],[-8.4,-2.6],[8.4,-2.6]]){prop('bench',x,z,1.15,Math.atan2(x,z)+Math.PI);BUSHES.push([x,z,.8])}
-{const [x,z,a]=KBOARD.AT,k=KBOARD.SIZE;prop('board',x,z,2.7*k,a);BUSHES.push([x,z,.95*k])}BUSHES.push([STATUE[0],STATUE[1],1]);prop('post',2.9,20.2,2.2,-.3);BUSHES.push([2.9,20.2,.4]);
+{const [x,z,a]=KBOARD.AT,k=KBOARD.SIZE;prop('board',x,z,2.7*k,a);BUSHES.push([x,z,.95*k])}BUSHES.push([-9.1,-52.3,1.2]);/* the upgrades station: station.js */BUSHES.push([STATUE[0],STATUE[1],1]);prop('post',2.9,20.2,2.2,-.3);BUSHES.push([2.9,20.2,.4]);
 for(const [x,z] of [[-10,-5.4],[10,-5.4]]){prop('planter',x,z,1.1,0);BUSHES.push([x,z,1.3])}
 for(const [x,z] of [[-3.9,-16.7],[3.9,-16.7],[-13.3,-13.4],[13,-13.1],[14.3,-11.6],[20.6,-10.7]])prop('pot',x,z,.85,x);
 prop('table',10.2,1.4,.95,.3);BUSHES.push([10.2,1.4,1.1]);prop('table',9.2,8,.95,2);BUSHES.push([9.2,8,1.1]);prop('mail',23.6,-10.4,1.5,0);

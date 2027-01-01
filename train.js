@@ -1,21 +1,21 @@
 /* Training with Professor Tamar: the upgrades of the market road (rules: docs/kipiloo, part 4, Ben 31.12; the first version was of 29.12).
-   The multiplier starts at x1 and rises by 1 for every full second the runner lives and runs, up to the ceiling that was bought: x5 free ... x18. The score with the upgrades is the one that counts on the score board (Ben's decision). The silver that is collected is never multiplied.
-   Five more upgrades of five steps each. All of them work only on the market road and for every animal of the player. Prices are for the trial with the children: change them here, in one place.
-   TRAIN = the rules (no screen), used by runner.js and the tests. page() = the screen inside the race window. Kept in save.train.market: cap (5..18) and one number for each of the five. An older save had beat 1..3 = x5, x8, x11: whoever bought them keeps them. */
+   The multiplier starts at x1 and rises gradually during active running, up to the ceiling that was bought: x5 free ... x18. The score with the upgrades is the one that counts on the score board (Ben's decision). The silver that is collected is never multiplied.
+   Three more upgrades of five steps each (Ben took out the start dash and the recovery on 1.1.2027: too small to feel; nobody had bought them). All of them work only on the market road and for every animal of the player. Prices are for the trial with the children: change them here, in one place.
+   TRAIN = the rules (no screen), used by runner.js and the tests. page() = the screen inside the race window. Kept in save.train.market: cap (5..18) and one number for each of the three. An older save had beat 1..3 = x5, x8, x11: whoever bought them keeps them. */
 window.KTRAIN=(()=>{
 'use strict';
 const CAP0=5,CAPS={6:400,7:700,8:1000,9:1400,10:1900,11:2600,12:3500,13:4500,14:6000,15:7000,16:8000,17:9000,18:10000},TOP=18,PRICE=[300,600,1000,1600,2500];
-const sec=n=>n+' שנ׳',pc=n=>Math.round(n*100)+'%';
+const sec=n=>n+' שנ׳';
 /* v[level] = the whole effect at that level, against the plain game. say = how it reads */
-const UPS={mag:{name:'מגנט',what:'כמה זמן המגנט מושך מטבעות',v:[0,1,2,3,4,5],say:n=>sec(9+n)},shield:{name:'מגן',what:'הגנה אחרי פגיעה שהמגן ספג',v:[1.6,2,3,4,5,6],say:sec},dash:{name:'זינוק',what:'מהירות בשלוש השניות הראשונות',v:[0,.03,.06,.09,.12,.15],say:n=>'+'+pc(n)},bone:{name:'כוח העצם',what:'כמה זמן נמשכת ריצת ירח',v:[0,.5,1,1.5,2,2.5],say:n=>sec(6.5+n)},back:{name:'התאוששות',what:'כמה מהר חוזרים לרוץ אחרי מכה',v:[0,.05,.1,.15,.2,.25],say:n=>n?'מהר ב־'+pc(n):'רגיל'}},IDS=Object.keys(UPS),ICON={mag:'ic_mag',shield:'ic_shield',dash:'ln_wind',bone:'ic_bone',back:'ln_star'};
+const UPS={mag:{name:'מגנט',what:'כמה זמן המגנט מושך מטבעות',v:[0,1,2,3,4,5],say:n=>sec(9+n)},shield:{name:'מגן',what:'הגנה אחרי פגיעה שהמגן ספג',v:[1.6,2,3,4,5,6],say:sec},bone:{name:'כוח העצם',what:'כמה זמן נמשכת ריצת ירח',v:[0,.5,1,1.5,2,2.5],say:n=>sec(6.5+n)}},IDS=Object.keys(UPS),ICON={mag:'ic_mag',shield:'ic_shield',bone:'ic_bone'};
 const X=n=>'\u2066×'+n+'\u2069'/* the sign stays before the number inside Hebrew */,fmt=n=>Math.max(0,Math.floor(Number(n)||0)).toLocaleString('en-US'),box_=S=>((S.train||{}).market||{}),int=v=>Number.isFinite(+v)?Math.floor(+v):0;
 const cap=S=>{const m=box_(S),old={2:8,3:11}[int(m.beat)]||CAP0;return Math.max(CAP0,old,Math.min(TOP,int(m.cap)))},level=(S,id)=>id==='cap'?cap(S):Math.max(0,Math.min(5,int(box_(S)[id])));
 /* the next step: {to, price} or null at the top */
 const next=(S,id='cap')=>{const l=level(S,id);if(id==='cap')return l<TOP?{to:l+1,price:CAPS[l+1]}:null;return l<5?{to:l+1,price:PRICE[l]}:null},can=S=>['cap',...IDS].some(i=>{const n=next(S,i);return !!n&&S.silver>=n.price});
 /* what the runner gets at the start of a run */
 const kit=S=>({cap:cap(S),...Object.fromEntries(IDS.map(i=>[i,UPS[i].v[level(S,i)]]))});
-/* a hit costs as before: one step near the bottom, three higher up */
-const down=m=>Math.max(1,m>5?m-3:m-1);
+/* a hit costs as before: one step when shielded */
+const down=m=>Math.max(1,m-1);
 /* pays and rises together. from = the level the player saw, so a double tap cannot buy twice. write() must say whether the save worked; if not, nothing is charged */
 function buy(S,id,from,write){const l=level(S,id),n=next(S,id);if(l!==from||!n)return 'changed';if(S.silver<n.price)return 'poor';const old=S.train,silver=S.silver;S.train={...old,market:{...box_(S),[id]:n.to}};S.silver-=n.price;if(write()===false){S.train=old;S.silver=silver;return 'unsaved'}return 'ok'}
 /* the goal, in one line, for the end of a run */
@@ -29,7 +29,7 @@ const css=document.createElement('style');css.textContent=`
 /* o: {box, save, pet, sfx, write, fromCity, go(), exit()} */
 function page(o){const S=o.save,B=window.KBOARD;let ask='',won='',note='';
  const card=id=>{const main=id==='cap',u=UPS[id],l=level(S,id),n=next(S,id),max=main?TOP-CAP0:5,at=main?l-CAP0:l;
-  const head='<div class="hd"><img src="assets/art/'+(main?'ic_coin':ICON[id])+'.webp" alt=""><div><b>'+(main?'מכפיל הניקוד':u.name)+'</b><small>'+(main?'כל שנייה בריצה מוסיפה 1, עד התקרה שלכם':u.what)+'</small></div>'+(main?'<span class="big_">'+X(l)+'</span>':'<em>דרגה '+l+' מתוך 5</em>')+'</div>';
+  const head='<div class="hd"><img src="assets/art/'+(main?'ic_coin':ICON[id])+'.webp" alt=""><div><b>'+(main?'מכפיל הניקוד':u.name)+'</b><small>'+(main?'המד מתמלא בריצה. מעל דרגה 7 כל שדרוג מאיץ אותו ב־5%':u.what)+'</small></div>'+(main?'<span class="big_">'+X(l)+'</span>':'<em>דרגה '+l+' מתוך 5</em>')+'</div>';
   const steps='<div class="steps" role="img" aria-label="'+at+' מתוך '+max+'">'+Array.from({length:max},(_,i)=>'<i class="'+(i<at?'on':'')+(won===id&&i===at-1?' new':'')+'"></i>').join('')+'</div>';
   const msg=won===id?'<div class="ok" role="status">'+(main?'כל הכבוד! עכשיו מגיעים עד '+X(l):'שודרג!')+'</div>':note===id?'<div class="ok" role="status">לא הצלחנו לשמור, אז לא שילמתם. נסו שוב.</div>':'';
   const ft=n?'<div class="ft"><span>עכשיו <b>'+(main?X(l):u.say(u.v[l]))+'</b></span><span aria-hidden="true">←</span><span>אחרי <b>'+(main?X(n.to):u.say(u.v[n.to]))+'</b></span></div>':'';
