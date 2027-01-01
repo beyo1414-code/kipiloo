@@ -2,7 +2,7 @@
    Used by the entrance (family/index.html) and by the game (play.html). The game itself still writes to the device; this file brings the save before the game starts and sends what changed every few seconds.
    Whoever plays on two devices: the newer version on the server wins, and the game starts again with it. The key below is the public one, made to be seen; the rules are in the database. */
 window.KCLOUD=(()=>{
-'use strict';
+'use strict';{const m=/[?&]modes(=0)?(&|$)/.exec(location.search);if(m)try{m[1]?localStorage.removeItem('kipiloo.modes'):localStorage.setItem('kipiloo.modes','1')}catch(e){}}
 const URL_=window.KCLOUD_URL||'https://mdxgxwuaazlhmdbumgrz.supabase.co',KEY='sb_publishable_osb0gCXIjhsCQxQpkk3-dQ_AfLwQh3n',L={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}}};
 let me=null;try{me=JSON.parse(L.get('kipiloo.me')||'null')}catch(e){}
 const K=k=>'kipiloo.'+k+'.'+me.id,SAVE=()=>'kivora.save.city.'+me.id,hex=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
