@@ -1,0 +1,39 @@
+#loading:not(.unsupported){
+ --scene:url("wide.webp?v=2");
+ overflow:hidden;isolation:isolate;align-items:end;
+ padding-bottom:max(3.2vh,env(safe-area-inset-bottom));
+ background:#142d48;
+}
+#loading:not(.unsupported)::before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(transparent 73%,#0917324a 82%,#06152df5 100%),var(--scene) center top/cover no-repeat;
+}
+#loading:not(.unsupported)>div{width:min(78vw,420px);max-width:100%;direction:rtl}
+#loading:not(.unsupported) h1{position:absolute;inset:22% 0 auto;z-index:-2;text-align:center;color:#ffe796}
+#loading:not(.unsupported) .bar{
+ display:block;height:clamp(10px,1.6vh,16px);border:2px solid #ffdf98;
+ border-radius:99px;background:#081c34;box-shadow:0 2px 8px #101329a8;overflow:hidden;
+}
+#loading:not(.unsupported) #progress{display:block;height:100%;border-radius:99px;background:linear-gradient(#abfff8,#38ecd9 48%,#099bb7);transition:width .2s ease-out}
+#loading:not(.unsupported) #loadtext{max-width:none;margin:.45em auto 0;font:bold clamp(15px,2.2vh,22px)/1.2 Arial,sans-serif;color:#fff9eb;text-shadow:0 1px 4px #031432,0 1px 8px #02122c}
+@media(max-aspect-ratio: 4/5){#loading:not(.unsupported){--scene:var(--tall)}}
+@media(max-height:500px){#loading:not(.unsupported)>div{width:min(48vw,300px)}}
+@media(prefers-reduced-motion:reduce){#loading:not(.unsupported) #progress{transition:none}}
+@media(max-aspect-ratio:4/5){#loading:not(.unsupported)::before{background-position:center 33%}}
+@media(max-aspect-ratio:1/2){#loading:not(.unsupported)::before{background-size:cover,100% auto;background-position:center,center top;background-image:linear-gradient(transparent 115vw,#142d48 177vw),var(--scene)}}
+@media(min-aspect-ratio:81/100) and (max-aspect-ratio:6/5){#loading:not(.unsupported)::before{background-position:43% top}}
+@media(min-aspect-ratio:4/5) and (max-aspect-ratio:10/9){
+ #loading:not(.unsupported){--scene:url("wide.webp?v=2")}
+ #loading:not(.unsupported)::before{background-position:center,42% top;background-size:cover,170% auto;background-image:linear-gradient(transparent 64%,#142d48 min(100%,95vw)),var(--scene)}
+}
+/* Move the illustration only. The live game controls the duration. */
+@media (prefers-reduced-motion:no-preference) {
+ #loading:not(.hidden):not(.unsupported)::before {
+  transform-origin:50% 31%;
+  animation:kivoraOpeningDrift 5.8s cubic-bezier(.28,.12,.42,1) infinite alternate;
+ }
+}
+@keyframes kivoraOpeningDrift {
+ from {transform:scale(1)}
+ to {transform:translate3d(.28%,-.12%,0) scale(1.033)}
+}
