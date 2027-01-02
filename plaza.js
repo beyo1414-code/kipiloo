@@ -48,7 +48,125 @@ let flag=null;function dress(hall){const rc=new T.Raycaster,hit=(o,d)=>{rc.set(o
  let top=null;for(let x=-1.5;x<=1.5;x+=.25)for(let z=-22.4;z<=-18;z+=.25){const h=hit(new V(x,20,z),new V(0,-1,0));if(h&&(!top||h.point.y>top.y))top=h.point}if(!top)return;
  const g=new T.Group;g.position.copy(top);scene.add(g);add(g,new T.CylinderGeometry(.035,.045,1.7,8),gold,0,.75,0,false);add(g,new T.SphereGeometry(.08,10,8),gold,0,1.63,0,false);
  const ft=cv(384,256,x=>{x.fillStyle='#167a74';x.fillRect(0,0,384,256);x.strokeStyle='#e3ac3c';x.lineWidth=16;x.strokeRect(8,8,368,240);paw(x,192,124,.62,'#fff0cd')}),fg=new T.PlaneGeometry(1.25,.82,12,1);fg.translate(.66,1.15,0);flag=add(g,fg,std({map:ft,side:T.DoubleSide,emissive:'#fff',emissiveMap:ft,emissiveIntensity:.15}),0,0,0,false);flag.userData.x=[...Array(fg.attributes.position.count)].map((_,i)=>fg.attributes.position.getX(i))}
-let time=0;function step(dt,p){time+=dt;const far=Math.hypot(p.x,p.z)>34;if(far)return;for(const [o,a,k] of SWAY)o.rotation.x=Math.sin(time*1.1+k*1.7)*a;if(flag){const q=flag.geometry.attributes.position,X=flag.userData.x;for(let i=0;i<q.count;i++)q.setZ(i,Math.sin(time*2.6-X[i]*4.2)*.1*X[i]);q.needsUpdate=true}}
+/* Plaza garden. Reuse the two planter collision discs and keep the route west
+   of the fountain clear. Static vertex colours, no new live lights or shadows. */
+function plazaGarden(){
+ const root=new T.Group();root.name='Kipiloo plaza garden';scene.add(root);
+ let seed=1414;
+ const random=()=>((seed=seed*16807%2147483647)/2147483647);
+ const tau=Math.PI*2;
+ // One mesh per lamp, so the existing camera fade affects just one side.
+ function lantern(x,z){
+  const positions=[],normals=[],colors=[];
+  const bronze='#57382e',rim='#e9b451',teal='#177c77';
+  function part(geometry,hex,px,py,pz,sx=1,sy=1,sz=1,turn=0){
+   const g=geometry.index?geometry.toNonIndexed():geometry;
+   g.scale(sx,sy,sz);g.rotateY(turn);g.translate(px,py,pz);
+   const c=new T.Color(hex);
+   const {position,normal}=g.attributes;
+   positions.push(...position.array);normals.push(...normal.array);
+   for(let i=0;i<position.count;i++)colors.push(c.r,c.g,c.b);
+   if(g!==geometry)g.dispose();
+   geometry.dispose();
+  }
+  const drum=(b,t,y,h,c,n=12)=>part(new T.CylinderGeometry(t,b,h,n),c,0,y,0);
+  drum(1.18,1.21,.135,.29,'#c69b71',28);
+  drum(1.23,1.26,.30,.11,'#ffe0a9',28);
+  drum(1.12,1.12,.36,.04,'#43723d',24);
+  for(let i=0;i<20;i++){
+   const a=tau*i/20;
+   part(new T.BoxGeometry(.354,.13,.18),i%2?'#f8dab1':'#ebc896',
+     Math.sin(a)*1.16,.37,Math.cos(a)*1.16,1,1,1,a);
+  }
+  drum(.32,.17,.75,.83,bronze);
+  drum(.2,.2,1.13,.11,rim);
+  drum(.14,.09,1.77,1.23,teal);
+  drum(.14,.14,2.29,.09,rim);
+  drum(.13,.36,2.42,.18,bronze,6);
+  drum(.36,.36,2.52,.06,rim,6);
+  drum(.29,.35,2.85,.62,'#ffe5a2',6);
+  for(let i=0;i<6;i++){
+   const a=tau*i/6;
+   part(new T.CylinderGeometry(.029,.035,.68,5),bronze,.32*Math.sin(a),2.85,.32*Math.cos(a));
+  }
+  drum(.45,.45,3.18,.09,rim,6);
+  drum(.46,.09,3.37,.32,teal,6);
+  part(new T.OctahedronGeometry(.12),rim,0,3.6,0,1,1.6,1);
+  const foliage=['#347446','#569143','#78ae45','#99be58'];
+  const bloom=['#fb648b','#ffedf1','#ffb535','#ff8fb9'];
+  for(let i=0;i<38;i++){
+   const a=i*2.4,r=.28+.73*Math.sqrt(random()),u=r*Math.sin(a),v=r*Math.cos(a);
+   const h=.22+.21*random()+(1-r)*.23;
+   part(new T.IcosahedronGeometry(1),foliage[i%4],u,.4,v,.26,h,.25,a);
+   if(i%3===0)continue;
+   const col=bloom[i%4],y=.4+h*.91;
+   for(let k=0;k<5;k++){
+    const t=tau*k/5;
+    part(new T.OctahedronGeometry(.074),col,u+.081*Math.sin(t),y,v+.081*Math.cos(t),1,.74,1);
+   }
+   part(new T.OctahedronGeometry(.065),'#ffcd54',u,y+.034,v);
+  }
+  const mesh=new T.BufferGeometry();
+  for(const [key,values] of [['position',positions],['normal',normals],['color',colors]])
+   mesh.setAttribute(key,new T.Float32BufferAttribute(values,3));
+  const lamp=add(root,mesh,std({vertexColors:true}),x,0,z,false);
+  lamp.name='Garden lantern';fader(lamp);
+ }
+ for(const side of [-1,1])lantern(side*10,-5.4);
+
+ // Paint medallions directly over the existing ring, not over the route.
+ const badge=cv(256,256,c=>{
+  for(const [r,col] of [[128,'#895222'],[120,'#ffd372'],[103,'#146963']]){
+   c.fillStyle=col;c.beginPath();c.arc(128,128,r,0,tau);c.fill();
+  }
+  paw(c,128,129,.55,'#ffe09a');
+ });
+ const seals=new T.InstancedMesh(new T.CircleGeometry(.35,32),
+  std({map:badge,roughness:.54,polygonOffset:true,polygonOffsetFactor:-2}),4);
+ for(let i=0;i<4;i++){
+  const a=i*HP,m=new T.Matrix4().makeRotationX(-HP);
+  m.setPosition(2.97*Math.sin(a),-.002,2.97*Math.cos(a));
+  seals.setMatrixAt(i,m);
+ }
+ seals.name='Fountain paw inlays';seals.receiveShadow=true;root.add(seals);
+
+ // Contact shade in one transparent ground pass.
+ const shade=cv(768,768,(c,w)=>{
+  c.scale(w/28,w/28);c.translate(14,14);
+  function soft(x,z,rx,rz,opacity){
+   c.save();c.translate(x,z);c.scale(rx,rz);
+   const g=c.createRadialGradient(0,0,0,0,0,1);
+   g.addColorStop(0,'rgba(53,37,57,'+opacity+')');
+   g.addColorStop(.62,'rgba(53,37,57,'+opacity*.64+')');
+   g.addColorStop(1,'rgba(53,37,57,0)');
+   c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
+  }
+  soft(-.28,-.18,3,2.7,.42);
+  for(const side of [-1,1]){
+   soft(side*10,-5.4,1.85,1.63,.50);
+   soft(side*8.4,-2.6,1.18,1.75,.31);
+   soft(side*1.95,-3.8,.78,.64,.34);
+   /* without the scattered leaf shadows: on the phone they looked like stains, and the trees cast real ones */
+  }
+ });
+ const shadow=add(root,new T.PlaneGeometry(28,28),new T.MeshBasicMaterial({
+  map:shade,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1
+ }),0,-.015,0,false);
+ shadow.rotation.x=-HP;shadow.receiveShadow=false;shadow.name='Plaza shade';
+ // Existing instanced props, on the grass behind the facades and benches.
+ for(const [kind,x,z,h] of [
+  ['blossom',-12.5,-21.8,7.6],['blossom',12.1,-22.1,7.9],
+  ['tree',7.8,-24,8.9],
+  ['tree',-14,-3.6,6.2],['blossom',13.8,-2.7,5.8],
+
+ ]){
+  if(!window.KCOURT.sight(x,z))prop(kind,x,z,h,x*.8);
+ }
+ /* The low-poly flower border of the draft was left out (Claude, 2.1.2027): beside the painted bushes it looked like green stones. */
+ return root;
+}
+const gardenDetails=plazaGarden();
+let time=0;function step(dt,p){time+=dt;const far=Math.hypot(p.x,p.z)>34;gardenDetails.visible=!far;if(far)return;for(const [o,a,k] of SWAY)o.rotation.x=Math.sin(time*1.1+k*1.7)*a;if(flag){const q=flag.geometry.attributes.position,X=flag.userData.x;for(let i=0;i<q.count;i++)q.setZ(i,Math.sin(time*2.6-X[i]*4.2)*.1*X[i]);q.needsUpdate=true}}
 /* ---------- the first view ---------- seen while the boy stands south of the fountain; it lets go as he walks on. A tall screen gets a wider lens, so both gates fit */
 const ease=(v,a,b)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
 const VIEW={tall:{R:7.9,pitch:.235,y:2.6,x:.32,fov:58},wide:{R:8.6,pitch:.22,y:1.9,x:.3,fov:42}};

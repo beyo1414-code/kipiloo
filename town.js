@@ -122,12 +122,55 @@ let gT=0,gK=0,gN=0;function guide(){gT=90;gK=0;A.say('עקבו אחרי האור
 function stepGuide(dt){if(gT<=0)return;gT-=dt;if(near()){gT=0;return}gK-=dt;if(gK>0)return;gK=.09;const p=A.player.position;let b=0,bd=1e9;WP.forEach(([x,z],i)=>{const d=Math.hypot(x-p.x,z-p.z);if(d<bd){bd=d;b=i}});gN=(gN+1)%12;const w=WP[Math.min(WP.length-1,b+1+gN)];A.FX.spark(w[0]+(gN%2?.14:-.14),.22,w[1],gN%3?A.FX.PAL.gold:A.FX.PAL.white,{v:[0,.25,0],s:.26,life:.75,star:1})}
 const free_=()=>!!A&&!busy&&!talking&&!H.playing();
 function hall(then){if(!free_())return;stopGuide();if(H.overview())H.map();if(near()&&!inside){then();return}A.SFX('door');through(()=>{if(inside)setInside(null);A.put(HALL[0],HALL[1],Math.PI)},()=>{if(free_())then()})}
-function home(){if(!free_())return;A.SFX('door');through(()=>A.put(H.plaza.START[0],H.plaza.START[1],Math.PI))}
+function home(){if(!free_())return;stopGuide();A.SFX('door');through(()=>A.put(H.plaza.START[0],H.plaza.START[1],Math.PI))}
 /* the sign of the way back is seen only by whoever stands in the square and looks at it */const BACK=H.label('לכיכר המרכזית',-14.8,3.3,-37.3,null,'#b8572a');BACK.visible=false;
 /* ---------- the map ---------- where the games are, where he is, and a way out. The trophy stays on the screen also when its place is outside the picture */
 function shop(){if(!free_())return;stopGuide();if(H.overview())H.map();H.boutique()}
-const mapui=el('div','mapui');mapui.innerHTML='<div class="me">אתם כאן</div><button class="hall"><img src="assets/art/trophy.webp" alt="">היכל המשחקים <b></b></button><button class="bk">חזרה לעיר</button>';const mq=s=>mapui.querySelector(s),mv=new V;mq('.bk').onclick=()=>{A.SFX('tap');if(H.overview())H.map()};mq('.hall').onclick=()=>{A.SFX('tap');A.hud.hall()};
-const mc=new T.PerspectiveCamera;function stepMap(){BACK.visible=!H.overview()&&A.camera.position.z<-43&&!H.playing();const on=H.overview()&&!H.playing()&&!!A.hud;if(on!==mapui.classList.contains('on')){mapui.classList.toggle('on',on);ctx.hidden=on||!act}if(!on)return;const M_=A.mapCam;mc.fov=A.camera.fov;mc.aspect=A.camera.aspect;mc.position.set(...M_[0]);mc.lookAt(...M_[1]);mc.updateProjectionMatrix();mc.updateMatrixWorld(true);const w=innerWidth,h=innerHeight,at=(x,z)=>{mv.set(x,1,z).project(mc);return [(mv.x*.5+.5)*w,(.5-mv.y*.5)*h]},g=at(HALL[0],HALL[1]-6),p=at(A.player.position.x,A.player.position.z),X=Math.max(104,Math.min(w-104,g[0])),Y=Math.max(128,Math.min(h-110,g[1])),e=mq('.hall'),off=Math.hypot(X-g[0],Y-g[1])>24;e.style.left=X+'px';e.style.top=Y+'px';e.querySelector('b').textContent=off?(Math.abs(g[1]-Y)>=Math.abs(g[0]-X)?(g[1]<Y?'↑':'↓'):(g[0]<X?'←':'→')):'';const m=mq('.me');m.style.left=Math.max(44,Math.min(w-44,p[0]))+'px';let y=Math.max(90,Math.min(h-90,p[1]));if(Math.abs(y-Y)<46&&Math.abs(p[0]-X)<150)y=Y+46;m.style.top=y+'px'}
+const mapui=el('div','mapui');
+mapui.innerHTML='<div class="me">אתם כאן</div><button class="hall"><img src="assets/art/trophy.webp" alt="">היכל המשחקים <b aria-hidden="true"></b></button>'+
+ '<div class="mapTools"><button class="walk">מסלול להיכל</button><button class="square">לכיכר</button><button class="bk">סגירה</button></div>';
+const mq=s=>mapui.querySelector(s),mv=new V,mc=new T.PerspectiveCamera;
+const marker=mq('.me'),hallPin=mq('.hall'),arrow=hallPin.querySelector('b'),walk=mq('.walk');
+function leaveMap(){if(!H.overview())return false;A.SFX('tap');H.map();return true}
+mq('.bk').onclick=leaveMap;
+mq('.square').onclick=()=>{if(!free_()||!leaveMap())return;stopGuide();if(inside)setInside(null);home()};
+mq('.hall').onclick=()=>{if(H.overview()){A.SFX('tap');A.hud.hall()}};
+walk.onclick=()=>{
+ if(!free_()||!leaveMap())return;
+ if(gT>0){stopGuide();A.say('ההכוונה הופסקה');return}
+ if(near()){A.say('כבר הגעתם להיכל המשחקים');return}
+ guide();
+};
+let snapshot=null;
+function stepMap(){
+ BACK.visible=!H.overview()&&A.camera.position.z<-43&&!H.playing();
+ const on=H.overview()&&!H.playing()&&!!A.hud;
+ if(on!==mapui.classList.contains('on')){
+  mapui.classList.toggle('on',on);document.body.classList.toggle('cityMap',on);
+  ctx.hidden=on||!act;snapshot=null;
+ }
+ if(!on)return;
+ const w=innerWidth,h=innerHeight,{x,z}=A.player.position,{fov,aspect}=A.camera;
+ const guiding=gT>0,here=near();
+ if(snapshot&&snapshot.w===w&&snapshot.h===h&&snapshot.fov===fov&&snapshot.aspect===aspect&&
+    snapshot.x===x&&snapshot.z===z&&snapshot.guiding===guiding&&snapshot.here===here)return;
+ snapshot={w,h,x,z,fov,aspect,guiding,here};
+ const map=A.mapCam;
+ mc.fov=fov;mc.aspect=aspect;mc.position.set(...map[0]);mc.lookAt(...map[1]);
+ mc.updateProjectionMatrix();mc.updateMatrixWorld(true);
+ const at=(x,z)=>{mv.set(x,1,z).project(mc);return [(mv.x*.5+.5)*w,(.5-mv.y*.5)*h]};
+ const g=at(HALL[0],HALL[1]-6),p=at(x,z);
+ const X=Math.max(106,Math.min(w-106,g[0])),Y=Math.max(h<480?58:122,Math.min(h-144,g[1]));
+ hallPin.style.left=Math.round(X)+'px';hallPin.style.top=Math.round(Y)+'px';
+ const off=Math.hypot(X-g[0],Y-g[1])>24;
+ arrow.textContent=off?(Math.abs(g[1]-Y)>=Math.abs(g[0]-X)?(g[1]<Y?'↑':'↓'):(g[0]<X?'←':'→')):'';
+ const mx=Math.max(50,Math.min(w-50,p[0]));
+ let y=Math.max(48,Math.min(h-107,p[1]));
+ if(Math.abs(y-Y)<52&&Math.abs(mx-X)<151)y=Y+52<h-96?Y+52:Y-52;
+ marker.style.left=Math.round(mx)+'px';marker.style.top=Math.round(y)+'px';
+ walk.hidden=here||!!inside;
+ walk.textContent=guiding?'הפסקת הכוונה':'מסלול להיכל';
+}
 /* what the gate of the games court (court.js) and the lines of the games window open */
 const GO={market:()=>H.race.menu(),forest:()=>H.forest.menu(),court:()=>A.hud.hall()},GATE=H.plaza.STATIONS;
 /* the games window of the menu (hud.js): every game opens from anywhere in the city; a new game is one more line here */

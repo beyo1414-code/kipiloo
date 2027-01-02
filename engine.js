@@ -75,8 +75,14 @@ function dressHero(g,h){face3=null;for(const c of [...modelRoot.children])modelR
  {const find=re=>{let r=null;g.scene.traverse(o=>{if(!r&&o.isBone&&re.test(o.name))r=o});return r};ARMS=['Left','Right'].map(n=>({right:n==='Right',hand:find(new RegExp(n+'Hand$')),fore:find(new RegExp(n+'ForeArm$')),arm:find(new RegExp(n+'Arm$'))})).filter(a=>a.hand)}
  active=null;oneShot=false;play('Idle_9');window.__kivora={springs:()=>[boySprings,wolfSprings],clips:g.animations.map(c=>({name:c.name,duration:c.duration})),player,model:g.scene,actions,renderer,camera}}
 gltfLoader().load(A+hero.file,g=>{dressHero(g,hero);loaded()},e=>{if(e.total)$('progress').style.width=Math.max(10,e.loaded/e.total*100)+'%';},e=>{console.error(e);$('loadtext').textContent='טעינת הדמות נכשלה. רעננו את העמוד.';});
-window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyE'&&!e.repeat)special('Wave_for_Help_4');});
-window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();joy.x=joy.y=0;});
+window.addEventListener('keydown',e=>{
+ const target=e.target;
+ if(window.KTUT?.open||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||
+    target.isContentEditable||target.closest?.('input,textarea,select,[role="textbox"]'))return;
+ if(lock||document.body.classList.contains('menu')||W.overview||
+    (e.code==='Space'&&target.closest?.('button,[role="button"]')))return;
+ if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyE'&&!e.repeat)special('Wave_for_Help_4');});
+window.addEventListener('keyup',e=>keys.delete(e.code));
 const j=$('joystick'),knob=j.querySelector('.knob');let jid=null;
 let boost=false;
 let moved=false;
@@ -94,7 +100,10 @@ function clearJoy(e){
  jid=null;drag=null;joy.x=joy.y=0;boost=moved=false;j.hidden=true;
  j.classList.toggle('boost',false);knob.style.transform='';
 }
-window.addEventListener('blur',()=>clearJoy());
+// Invalidate the complete gesture on app switch, even if no pointerup arrives.
+function forgetInput(){keys.clear();touches.clear();pinch0=0;clearJoy()}
+window.addEventListener('blur',forgetInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)forgetInput()});
 // Safari can smart-zoom on repeated taps, especially over a disabled attack button.
 // Handle touch actions on press before suppressing synthesized clicks. Keep keyboard clicks.
 for(const id of ['reset','wave']){
@@ -117,7 +126,10 @@ for(const name of ['touchstart','touchmove','touchend','gesturestart','gesturech
   let sc=n;while(sc&&sc!==document.body&&!(sc.scrollHeight>sc.clientHeight+2&&/auto|scroll/.test(getComputedStyle(sc).overflowY)))sc=sc.parentElement;/* a shelf that goes sideways is moved by hand too, with a little run after the finger left (Ben could not drag the boutique's shelf, 1.1) */let sx=n;while(sx&&sx!==document.body&&!(sx.scrollWidth>sx.clientWidth+2&&/auto|scroll/.test(getComputedStyle(sx).overflowX)))sx=sx.parentElement;if(sx===document.body)sx=null;cancelAnimationFrame(glide);if(sx)sx.style.scrollSnapType='none';t={sx,left:sx?sx.scrollLeft:0,v:0,px:e.clientX,pt:performance.now(),way:'',id:e.pointerId,n,x:e.clientX,y:e.clientY,sc:sc===document.body?null:sc,top:sc?sc.scrollTop:0,ok:true}});
  addEventListener('pointermove',e=>{if(!t||e.pointerId!==t.id)return;if(Math.hypot(e.clientX-t.x,e.clientY-t.y)>14)t.ok=false;if(!t.ok&&!t.way)t.way=t.sx&&(!t.sc||Math.abs(e.clientX-t.x)>Math.abs(e.clientY-t.y))?'x':'y';if(t.way==='x'){t.sx.scrollLeft=t.left+t.x-e.clientX;const now=performance.now(),d=now-t.pt;if(d>8){t.v=t.v*.4+.6*(t.px-e.clientX)/d;t.px=e.clientX;t.pt=now}}else if(t.sc&&!t.ok)t.sc.scrollTop=t.top+t.y-e.clientY});
  addEventListener('pointerup',e=>{if(!t||e.pointerId!==t.id)return;const k=t;t=null;if(k.way==='x'&&performance.now()-k.pt<90){let v=k.v,at=performance.now();const go=n=>{const d=Math.min(40,n-at);at=n;k.sx.scrollLeft+=v*d;v*=Math.exp(-d/260);if(Math.abs(v)>.03&&k.sx.isConnected)glide=requestAnimationFrame(go)};glide=requestAnimationFrame(go)}if(k.ok&&k.n.isConnected)click(k.n)});
- addEventListener('pointercancel',()=>t=null);
+ const cancelTap=()=>{t=null;cancelAnimationFrame(glide)};
+ addEventListener('pointercancel',e=>{if(t&&t.id===e.pointerId)cancelTap()});
+ addEventListener('blur',cancelTap);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelTap()});
  addEventListener('click',e=>{if(e.isTrusted&&performance.now()-at<700){e.stopImmediatePropagation();e.preventDefault()}},true)}
 const cvs=renderer.domElement;let drag=null;const ray=new T.Raycaster(), plane=new T.Plane(new T.Vector3(0,1,0),0);
 let yawGoal=0,baseYaw=0,steering=false,returning=false;
@@ -128,7 +140,13 @@ const wolfVel=new T.Vector3(),camLook=new T.Vector3(0,1,0);
 const dampAngle=(a,b,k,dt)=>a+wrap(b-a)*(1-Math.exp(-k*dt));
 const ROCKS=[...BUSHES];
 function collide(p,r,m=0){/* m: extra metres kept from the edge of the paving (the wolf is long) */
- for(const [x,z,R] of ROCKS){const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz),m=R+r;if(d<m&&d>1e-4){p.x=x+dx/d*m;p.z=z+dz/d*m}}
+ // Most rocks are far away. Reject those before computing the exact distance.
+ for(const [x,z,R] of ROCKS){
+  const dx=p.x-x,dz=p.z-z,limit=R+r;
+  if(Math.abs(dx)>=limit||Math.abs(dz)>=limit)continue;
+  const d=Math.hypot(dx,dz);
+  if(d<limit&&d>1e-4){p.x=x+dx/d*limit;p.z=z+dz/d*limit}
+ }
  let boxed=false;for(const [a,b,c,e] of BOXES){if(p.x>a-r&&p.x<c+r&&p.z>b-r&&p.z<e+r){boxed=true;const l=p.x-(a-r),R=c+r-p.x,u=p.z-(b-r),D=e+r-p.z,m=Math.min(l,R,u,D);if(m===l)p.x=a-r;else if(m===R)p.x=c+r;else if(m===u)p.z=b-r;else p.z=e+r}}
  /* CLAUDE city: stay inside the walkable areas */
  let best=null,bd=1e9;for(const [a,b,c,e] of W.WALK){const x=Math.min(Math.max(p.x,a),c),z=Math.min(Math.max(p.z,b),e),d=(x-p.x)**2+(z-p.z)**2;if(d<bd){bd=d;best=[x,z]}if(!d)break}
@@ -140,7 +158,7 @@ function collide(p,r,m=0){/* m: extra metres kept from the edge of the paving (t
 /* two fingers on the screen zoom the camera in and out (the mouse wheel on a computer) */
 const touches=new Map();let pinch0=0,zoom0=1;
 function setZoom(z){camZoom=T.MathUtils.clamp(z,.62,1.45)}
-addEventListener('wheel',e=>setZoom(camZoom*(e.deltaY>0?1.08:.93)),{passive:true});
+renderer.domElement.addEventListener('wheel',e=>{if(!lock&&!W.overview&&!over&&!document.body.classList.contains('menu'))setZoom(camZoom*(e.deltaY>0?1.08:.93))},{passive:true});
 /* CLAUDE-END move (setup) */
 /* CLAUDE-BEGIN springs: ears and tail follow the body with a soft delay (secondary motion).
    Each bone's tip is a small weight on a spring in the world: when the body moves, turns or stops, the tip lags and swings. */
@@ -189,7 +207,9 @@ function tossArm(dt){armT+=dt;const a=ARMS&&ARMS.find(a=>a.right);if(!a||!a.arm|
 /* a tap on the world: a person starts to talk (town.js) */
 function tapWorld(x,y){if(lock)return;if(window.KCROWD&&KCROWD.tap(x,y))return;if(!W.tap)return;ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),camera);W.tap(ray.ray)}
 cvs.addEventListener('pointerdown',e=>{
+ if(lock||W.overview||document.body.classList.contains('menu'))return;
  touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(touches.size>2){forgetInput();return}
  if(touches.size===2){const [a,b]=[...touches.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);zoom0=camZoom;if(jid!==null){const id=jid;moved=true;clearJoy({pointerId:id})}return}
  if(!ready||jid!==null||e.button!==0)return;
  jid=e.pointerId;drag={x:e.clientX,y:e.clientY};moved=false;
@@ -200,7 +220,7 @@ cvs.addEventListener('pointermove',e=>{
  if(touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(touches.size===2&&pinch0){const [a,b]=[...touches.values()];setZoom(zoom0*pinch0/Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)));return}
  if(e.pointerId===jid)readJoy(e)});
-for(const name of ['pointerup','pointercancel'])cvs.addEventListener(name,e=>{touches.delete(e.pointerId);if(touches.size<2)pinch0=0});
+for(const name of ['pointerup','pointercancel','lostpointercapture'])cvs.addEventListener(name,e=>{touches.delete(e.pointerId);if(touches.size<2)pinch0=0});
 cvs.addEventListener('pointerup',e=>{
  if(e.pointerId!==jid)return;
  const tap=!moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=12;
@@ -209,16 +229,27 @@ cvs.addEventListener('pointerup',e=>{
 });
 for(const name of ['lostpointercapture','pointercancel'])cvs.addEventListener(name,clearJoy);
 /* CLAUDE fix: the phone's address bar can resize the page while a finger is on the stick; that no longer stops the boy */
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-const clock=new T.Clock();let fpsTime=0,fpsFrames=0;
+let pendingResize=0,screenW=innerWidth,screenH=innerHeight;
+window.addEventListener('resize',()=>{
+ if(pendingResize)return;
+ pendingResize=requestAnimationFrame(()=>{
+  pendingResize=0;
+  if(screenW===innerWidth&&screenH===innerHeight)return;
+  screenW=innerWidth;screenH=innerHeight;
+  camera.aspect=screenW/Math.max(1,screenH);camera.updateProjectionMatrix();
+  renderer.setSize(screenW,screenH);
+  if(over&&halt)over(0);
+ });
+});
+const showFPS=/[?&]fps/.test(location.search);const clock=new T.Clock();let fpsTime=0,fpsFrames=0;
 let count=0,wm,wa={},current='',notice=0;
 const V=T.Vector3,wolf=new T.Group,skin=new T.Group;
 scene.add(wolf);wolf.add(skin);
 /* CLAUDE: what a world may use after loading (people, shop, wishes) */
-let over=null,halt=false;/* halt: the pause (pause.js): the game's clock is not called, its last picture stays */addEventListener('resize',()=>{if(over&&halt)over(0)});/* a mini game may take the drawing over (runner.js): the city then stands still and costs nothing */
+let over=null,halt=false;/* halt: the pause (pause.js): the game's clock is not called, its last picture stays *//* a mini game may take the drawing over (runner.js): the city then stands still and costs nothing */
 const API={hud:null,change,heroes:HEROES,mates:MATES,get hero(){return hero},get mate(){return mate},pause(v){halt=!!v},takeover(f){over=f||null;if(!f)halt=false;if(!f)snapCam=true},FX,SFX,COIN,player,wolf,modelRoot,camera,scene,get save(){return save},writeSave,showWallet,say,vivid,loader:gltfLoader,assets:A,get moving(){return moveSpeed>.3},/* crowd.js: is another game drawing now, is he waving */get away(){return !!over},get locked(){return lock},get W(){return W},get waving(){return active==='Wave_for_Help_4'},wave(){special('Wave_for_Help_4')},
  play:(n,once)=>play(n,once),get mapCam(){return W.mapCam},card(title,silver,more){const L=$('loot');L.innerHTML='<b>'+title+'</b><div>'+COIN('silver')+' '+silver+' כסף</div>'+(more?'<small style="display:block;margin-top:3px;font:14px Arial;color:#bff0e8">'+more+'</small>':'');L.classList.remove('on');void L.offsetWidth;L.classList.add('on')},wave:()=>special('Wave_for_Help_4'),toss:()=>{if(oneShot){oneShot=false;play('Idle_9')}armT=0},hand(v){const a=ARMS&&ARMS.find(a=>a.right);if(a)a.hand.getWorldPosition(v);else v.copy(player.position).setY(1);return v},hands(v){if(ARMS&&ARMS[0])ARMS[0].hand.getWorldPosition(v);else v.copy(player.position).setY(1.3);return v},
- lock(on){lock=on;document.body.classList.toggle('held',on);if(on){clearJoy();keys.clear()}},cam(f){camOver=f;if(!f)snapCam=true},turn(a){face=faceGoal=a},
+ lock(on){lock=on;document.body.classList.toggle('held',on);if(on)forgetInput()},cam(f){camOver=f;if(!f)snapCam=true},turn(a){face=faceGoal=a},
  put(x,z,a,wx=-1.1,wz=.35){clearJoy();player.position.set(x,0,z);wolf.position.set(x+wx,0,z+wz);wolfVel.set(0,0,0);velocity.set(0,0,0);moveSpeed=0;face=faceGoal=lastFace=a;camLook.set(x,1,z);snapCam=true;if(boySprings)boySprings.reset();if(wolfSprings)wolfSprings.reset()}};
 function loaded(){if(++count===3+(W.init?1:0)){ready=true;resetGame();if(save.pos&&!(TRY&&TRY.start)){player.position.set(save.pos[0],0,save.pos[1]);collide(player.position,.32);wolf.position.set(player.position.x-1.15,0,player.position.z+.48);camLook.set(player.position.x,1,player.position.z);snapCam=true}showWallet();addEventListener('pagehide',keepPos);setInterval(keepPos,3000);if(/[?&]dev/.test(location.search))window.__k={get face(){return face3},W,renderer,camera,player,wolf,camLook,get save(){return save},keepPos};if(window.KPAUSE)KPAUSE.ready(API);if(W.ready)W.ready(API);if(window.KCROWD)KCROWD.ready(API);if(window.KSTAT)KSTAT.ready(API);if(W.overview)W.setOverview(true);warmUp();$('loading').classList.add('hidden')}}
 function keepPos(){if(!ready||W.keepPos&&!W.keepPos())return;save.pos=[+player.position.x.toFixed(2),+player.position.z.toFixed(2)];writeSave()}
@@ -362,15 +393,15 @@ function companion(dt){
  wolf.updateMatrixWorld(true);if(wolfSprings)wolfSprings.step(dt);
  updateFountain(ambientTime);
 }
-function frame(){requestAnimationFrame(frame);const raw=clock.getDelta();let dt=Math.min(raw,.10);ambientTime+=dt;fpsTime+=raw;fpsFrames++;if(fpsTime>.65){$('fps').textContent=Math.round(fpsFrames/fpsTime)+' FPS';fpsTime=0;fpsFrames=0;}
+function frame(){requestAnimationFrame(frame);const raw=clock.getDelta();let dt=Math.min(raw,.10);ambientTime+=dt;fpsTime+=raw;fpsFrames++;if(fpsTime>.65){if(showFPS||$('fps').style.display==='block')$('fps').textContent=Math.round(fpsFrames/fpsTime)+' FPS';fpsTime=0;fpsFrames=0;}
  if(over){if(!halt)over(dt);return}
  if(ready){
  /* CLAUDE-BEGIN move */
  const x=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+joy.x,y=(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0)+joy.y;
- const n=Math.hypot(x,y),input=n>.015&&!lock;
+ const n=Math.hypot(x,y),input=n>.015&&!lock&&!W.overview&&!document.body.classList.contains('menu');
  let top=0;desired.set(0,0,0);
  if(input){
-  free();waypoint=null;targetRing.visible=false;
+  if(manual)free();waypoint=null;targetRing.visible=false;
   const fast=boost||(!drag&&!(keys.has('ShiftLeft')||keys.has('ShiftRight')));
   top=fast?MOVE.run:MOVE.walk*Math.min(1,n+.2);
   faceGoal=Math.atan2(x,y);
@@ -422,7 +453,7 @@ function frame(){requestAnimationFrame(frame);const raw=clock.getDelta();let dt=
  camera.lookAt(lookAt);
  if(camOver)camOver(camera,Math.min(raw,.1));
  W.updateFaders(Math.min(raw,.1));if(ready&&W.tick)W.tick(Math.min(raw,.1));if(ready&&window.KCROWD)KCROWD.tick(Math.min(raw,.1));FX.update(dt);if(window.KSOUND)KSOUND.tick(Math.max(0,1-Math.max(0,player.position.distanceTo(fountain.position)-2.5)/9),false);
- /* CLAUDE city: map view from high above, to see where everything is */if(W.overview){camera.position.set(...W.mapCam[0]);camera.lookAt(...W.mapCam[1])}
+ /* CLAUDE city: map view from high above, to see where everything is */if(W.overview){const map=W.mapCam;camera.position.set(...map[0]);camera.lookAt(...map[1])}
  /* CLAUDE-END camera */
 
 

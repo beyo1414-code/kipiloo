@@ -149,15 +149,46 @@ window.KLaneVFX = function (T, scene, calm) {
       }
     }
   }
-  // Wisps follow the animal, including jumps and ducking.
-  function veil(g,t,a){
-    const {x,y,z}=g.position;
-    for(const s of [-1,1]){
-      for(let strand=0;strand<2;strand++)for(let i=0;i<24;i++){
-        const u=i/24,v=(i+1)/24,p=t*4+u*8+strand*PI+s*.6,q=p+8/24;
-        stroke(x+.42-2.4*u,y+(.55+.27*sin(p))*g.scale.y,z+s*(.34+.28*u+.2*cos(p)),
-               x+.42-2.4*v,y+(.55+.27*sin(q))*g.scale.y,z+s*(.34+.28*v+.2*cos(q)),
-               (strand?.06:.14)*(1-u),strand?mint:violet,a*(1-u*u),(1-v)/(1-u));
+  // Rear-facing gauge on the outside of the shell. The empty arc is not drawn.
+  function gauge({x,y,z},left){
+    const n=Math.ceil(32*left),c=left<.25?gold:mint;
+    for(let i=0;i<n;i++){
+      const p=PI*i/16,q=PI*Math.min(left*2,(i+1)/16);
+      stroke(x,y+1.14*cos(p),z+1.14*sin(p),x,y+1.14*cos(q),z+1.14*sin(q),.055,c,.88);
+    }
+  }
+  // World effects use simulation time, including after a network replay.
+  function contact(o,r,now){
+    const {x,y,z}=o.g.position;
+    const block=now-r.blockAt,hit=now-r.impactAt;
+    if(block>=0&&block<.38){
+      const u=block/.38;
+      for(let i=0;i<12;i++){
+        const a=PI*i/6,b=a+.16*(1-u),d=.85+.95*u;
+        stroke(x-.14,y+.8+d*cos(a)-u*u,z+d*sin(a),
+               x-.14,y+.8+d*cos(b)-u*u,z+d*sin(b),.105,i%2?emerald:lime,1-u,.1);
+      }
+    }
+    if(hit>=0&&hit<.34){
+      const u=hit/.34,c=impact[r.impactKind]||gold;
+      for(let j=0;j<9;j++){
+        const a=j*2*PI/9,p=.42+.85*u,d=p+.48*(1-u);
+        stroke(x-.1,y+.75+p*cos(a),z+p*sin(a),x-.1,y+.75+d*cos(a),z+d*sin(a),.09,c,1-u,.12);
+      }
+    }
+    if(!r.me)return;
+    if(now>0&&now<.7&&r.launched&&r.dash>0){
+      const u=now/.7;
+      for(const side of [-1,1])for(let i=0;i<3;i++){
+        const edge=z+side*(.42+i*.15);
+        stroke(x-.2,y+.14+i*.09,edge,x-.5-2*u,y+.08,edge+side*.5,.09,i?mint:gold,1-u,.08);
+      }
+    }
+    if(r.done&&now>=r.done&&now-r.done<.88){
+      const u=(now-r.done)/.88;
+      for(const side of [-1,1])for(let i=0;i<12;i++){
+        const h=.16+u*(6+i%4)-6*u*u,d=side*(1.15+u*(.4+i*.13)),a=i+u*8;
+        stroke(x+.3,h,z+d,x+.3,h+.25*cos(a),z+d+.25*sin(a),.095,i%3?gold:mint,1-u*u,.22);
       }
     }
   }
@@ -225,7 +256,7 @@ window.KLaneVFX = function (T, scene, calm) {
       }
     }
   }
-  const impact={web:violet,frost:ice,star:flame,acorn:gold};
+  const impact={web:violet,frost:ice,star:flame,acorn:lime,bolt:gold,gust:flame,storm:mint};
   function powers(t,px,W,runners,gates,iceSheets,stars,nuts,nets,ices,pow){
     const a=calm?.46:.93;
     if(calm)t=0;
@@ -234,7 +265,8 @@ window.KLaneVFX = function (T, scene, calm) {
       if(!o.g.visible || Math.abs(r.x-px)>32)continue;
       const alpha=a*(r.me?1:.72);
       if(r.shield>0 && o.bub.visible)shell(o.bub.position,t,alpha*Math.min(1,r.shield*4));
-      if(r.ghost>0)veil(o.g,t,alpha*Math.min(1,r.ghost*4));
+      if(r.me&&r.shield>0&&o.bub.visible)gauge(o.bub.position,Math.min(1,r.shield/pow.shield.t));
+      if(!calm)contact(o,r,W.t);
       if(r.slow>0 && impact[r.how]){
         const {x,y,z}=o.g.position;
         halo(x,y+.12,z,.77,impact[r.how],alpha*Math.min(1,r.slow*4));

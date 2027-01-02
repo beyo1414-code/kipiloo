@@ -35,7 +35,7 @@ const css=document.createElement('style');css.textContent=`
 #race .mult{display:inline-block;margin-top:5px;padding:3px 12px;border-radius:14px;font:bold 16px Arial;color:#3b2208;background:linear-gradient(#ffe6a6,#f3b34c);text-shadow:none}#race .mult{position:relative;overflow:hidden}#race .mult i{all:unset;position:absolute;left:0;bottom:0;height:4px;background:#1f9c93}#race .mult.up{animation:mup .35s ease-out}@keyframes mup{40%{transform:scale(1.35)}}
 #race .low{position:absolute;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
 #race .bones{display:flex;gap:7px;padding:9px 12px;border-radius:18px}#race .bones{align-items:center;padding:4px 10px}#race .bones i{all:unset;display:block;box-sizing:border-box;width:34px;height:34px;background:url(assets/art/ic_bone.webp) center/contain no-repeat;filter:grayscale(1) brightness(.75);opacity:.4;transition:.25s}#race .bones i.on{filter:drop-shadow(0 0 5px #b9a2ff);opacity:1;transform:scale(1.12)}#race .bones.super i.on{filter:drop-shadow(0 0 7px #c9b6ff) hue-rotate(20deg)}
-#race .pw{display:flex;gap:8px}#race .pw div{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#6ff0e0 var(--p,100%),#0b1d2a 0);box-shadow:0 2px 8px #0006}#race .pw img{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2f6b7c,#12303d);padding:5px;box-sizing:border-box}
+#race div.pw{display:flex;gap:8px}#race div.pw div{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#6ff0e0 var(--p,100%),#0b1d2a 0);box-shadow:0 2px 8px #0006}#race div.pw img{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2f6b7c,#12303d);padding:5px;box-sizing:border-box}
 #race .big{position:absolute;left:0;right:0;top:27%;text-align:center;font:bold 84px Arial;color:#fff6db;text-shadow:0 4px 0 #7a4310,0 0 22px #000a;pointer-events:none}#race .big.s{font-size:38px;top:24%}
 #race .tip{position:absolute;left:0;right:0;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 74px);text-align:center;font:bold 17px Arial;color:#fff6db;text-shadow:0 2px 4px #000c;pointer-events:none}
 #race .card{width:min(100%,430px);border-radius:26px;border:2px solid #d9b56a;padding:16px 16px 18px;background:linear-gradient(#1a3f4ef7,#10283af7);text-align:center;color:#fff}
@@ -66,8 +66,8 @@ const css=document.createElement('style');css.textContent=`
 #race .low .bones{border:0;background:none;box-shadow:none;padding:0;gap:3px}
 #race .low .bones i{width:30px;height:30px;border-radius:50%;background-color:#122e4a;box-shadow:inset 0 0 0 1px #dfedff;opacity:.67}
 #race .low .bones i.on{opacity:1;box-shadow:inset 0 0 0 2px #ffda78}
-#race .pw{position:absolute;bottom:calc(100% - 29px);left:14px}
-#race .pw div{width:42px;height:42px}#race .pw img{width:35px;height:35px}
+#race div.pw{position:absolute;bottom:calc(100% - 29px);left:14px}
+#race div.pw div{width:42px;height:42px}#race div.pw img{width:35px;height:35px}
 #journey{display:flex;gap:8px;align-items:center;text-align:right;color:#fff;font:800 17px/1.25 system-ui,sans-serif;text-shadow:0 2px 3px #071325}
 #journey small{display:block;color:#ffdf96;font-size:13px;font-weight:700}
 #journey svg{width:50px;height:50px;filter:drop-shadow(0 2px 2px #091831)}
@@ -78,7 +78,7 @@ const css=document.createElement('style');css.textContent=`
  #race .low .bones i{width:25px;height:25px}
  #race .top .c{font-size:13px;padding-right:6px}
  #race .score{font-size:25px}#race .low{padding:12px 10px 7px}
- #race .pw{bottom:100%}#race .tip{bottom:64px;left:98px;font-size:14px}
+ #race div.pw{bottom:100%}#race .tip{bottom:64px;left:98px;font-size:14px}
 }
 /* Night sky, cut ribbon and enamel buttons shared by the record book and race. */
 #race .card:is(.scores,.finish,.pick){
@@ -241,6 +241,7 @@ const ART={fl_blue:320/311,fl_gold:320/289,fl_pink:320/271,fox:329/448,bear:448/
 /* city buildings and props, light versions (assets/props/lite). front = the model's front looks at the road */
 const KINDS={cottage:{cap:16,front:1},carpentry:{cap:12,front:1},clothes_shop:{cap:12,front:1},animal_house:{cap:10,front:1},stall:{cap:16,front:1},lantern:{cap:26},planter:{cap:16},crates:{cap:16},barrel:{cap:22},pot:{cap:22},fence:{cap:40,front:1},well:{cap:4},tree:{cap:34},pine:{cap:30},blossom:{cap:16},bush:{cap:36},mush:{cap:30},rocks:{cap:30},cr_aqua:{cap:14},gate:{cap:3}};
 const GLOW={};
+let motion=null;
 let road=[],coins=null,coinSh=null,wood=null,glowM=null,shadeM=null,itemM=null,blob=null,halo=null,skin=null,skyM=null,hillM=null,mixer=null,acts={},curClip='',loaded=false,loading=false,crateSrc=[];
 const _m=new T.Matrix4(),_m2=new T.Matrix4(),_p=new V,_q=new T.Quaternion,_s=new V,UP=new V(0,1,0);
 const BITS=[];/* dust, sparks, splinters: one pool */
@@ -310,7 +311,7 @@ function build(done){
  paintWorld=makeWorlds(sun);loadPet(one)}
 function loadPet(done){A.loader().load(A.assets+pet.file,g=>{while(skin.children.length)skin.remove(skin.children[0]);skin.add(g.scene);g.scene.scale.setScalar(pet.scale);g.scene.position.y=pet.y;g.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=false});A.vivid(g.scene,.2,1.3);
   g.scene.userData.board=2;if(window.KGEAR)KGEAR.dress(T,g.scene,pet.id,KGEAR.of(A.save,pet.id)).catch(()=>{});
-  mixer=new T.AnimationMixer(g.scene);acts={};for(const c of g.animations)acts[c.name]=mixer.clipAction(c);curClip='';skin.userData.pet=pet.id;done()},null,done)}
+  motion=window.KPetMotion?.(T,g.scene,g.animations,pet.id,window.matchMedia?.('(prefers-reduced-motion:reduce)').matches);mixer=new T.AnimationMixer(g.scene);acts={};for(const c of g.animations)acts[c.name]=mixer.clipAction(c);curClip='';skin.userData.pet=pet.id;done()},null,done)}
 /* on the storm board he stands; the jumps and the turns are the same */const rides=()=>!!(skin&&skin.children[0]&&skin.children[0].userData.ride);
 function clip(n,once,rate=1){if(rides()){n=pet.idle;once=false;rate=1.5}const a=acts[n];if(!a||(curClip===n&&!once))return;a.reset().setEffectiveTimeScale(rate).setEffectiveWeight(1).setLoop(once?T.LoopOnce:T.LoopRepeat,once?1:Infinity);a.clampWhenFinished=!!once;a.play();if(curClip&&curClip!==n&&acts[curClip])acts[curClip].crossFadeTo(a,.09,false);curClip=n}
 /* ---------- the sides of the road: three places that follow each other, market street, gardens, forest ---------- */
@@ -363,33 +364,10 @@ function makeWorlds(sun){
   for(const o of meshes)o.position.z=-at;
   return {at,meshes}
  });
- /* One repeating stretch of roadside flowers or lantern mushrooms per biome. */
- const banks=[1,2,3].map(z=>{
+ const backdrop=KRaceScenery.horizon(T,scene);
+ const banks=[0,1,2,3].map(z=>{
   const k=Kit(),glow=Kit();
-  for(let i=0;i<32;i++)for(const side of [-1,1]){
-   const x=side*(4.65+.75*(1+Math.sin(i*42+side))),y=.55+.52*(1+Math.sin(i*13+side)),d=-i*5-side;
-   if(z===1){
-    for(let j=0;j<3;j++)k.add(ball,['#ee68a3','#fff6f0','#ffa6bf'][j],x+.36*(j-1),.33+.09*j,d+j*.28,0,0,0,.42,.39,.5);
-   }else if(z===3){
-    // Layered sandstone mesas. Even the tips of the tilted crystals stay outside the road.
-    const H=6+6*(1+Math.sin(143*i+side)),X=side*(10+2*Math.cos(i+side));
-    const slab=(r,b,h,base,c)=>k.add(new T.CylinderGeometry(r,b,h,7),c,X,base+h/2,d,0,i);
-    slab(2.55,3.9,H*.64,0,'#b95438');
-    slab(2.58,2.7,H*.09,H*.64,'#ffae5b');
-    slab(2.17,2.52,H*.24,H*.73,'#d66b3e');
-    slab(2.46,2.48,H*.04,H*.97,'#ffbd6c');
-    for(let j=-1;j<=1;j++){
-     const h=(j?.63:1.25)*y;
-     k.add(gem,j?'#ea6529':'#ffb32d',side*5.4+j*.48,h*.38,d,0,0,-j*.36,.48,h*.75,.52);
-     glow.add(gem,'#fff2ac',side*5.4+j*.54,h*.77,d+.28,0,0,-j*.36,.06,h*.18,.07);
-    }
-   }else{
-    k.add(new T.CylinderGeometry(.12,.24,y,7),'#ad91cf',x,y/2,d);
-    k.add(ball,i%3?'#6063c2':'#219e9e',x,y,d,0,0,0,.66,.39,.66);
-    glow.add(new T.TorusGeometry(.58,.055,5,14),i%3?'#94fff0':'#fff7ab',x,y-.14,d,HP);
-    glow.add(gem,'#fff3a1',x,y+.57,d,0,0,0,.08,.16,.08)
-   }
-  }
+  KRaceScenery.roadside(T,k,glow,z);
   const group=[addMesh(k),...(z>=2?[addMesh(glow,true)]:[])];
   return group.flatMap(o=>{const other=o.clone();scene.add(other);return [o,other]})
  });
@@ -398,12 +376,15 @@ function makeWorlds(sun){
  return s=>{
   for(const a of arches)for(const o of a.meshes)o.visible=a.at>s-10&&a.at<s+VIEW;
   const next=Math.min(gates.length,zone(s-43)+1),blend=T.MathUtils.smoothstep(s,gates[next-1]-42,gates[next-1]+42);
+  backdrop(s,next,blend);
   targets.forEach((c,j)=>c.copy(palettes[next-1][j]).lerp(palettes[next][j],blend));
   for(let i=0;i<banks.length;i++)for(let j=0;j<banks[i].length;j++){
-   const o=banks[i][j],start=gates[i]+12;
-   const at=start+160*(Math.max(0,Math.floor((s-start-8)/160))+j%2);
-   o.visible=s+VIEW>at&&at+168>s&&(!gates[i+1]||at+160<gates[i+1]);
-   if(o.visible)o.position.z=-at;
+   const o=banks[i][j],start=i?gates[i-1]+12:0;
+   const span=gates[i]?gates[i]-start-9:160;
+   const period=span/Math.round(span/160);
+   const at=start+period*(Math.max(0,Math.floor((s-start-8)/period))+j%2);
+   o.visible=s+VIEW>at&&at+period+8>s&&(!gates[i]||at<gates[i]-12);
+   if(o.visible){o.position.z=-at;o.scale.z=period/160}
   }
  }
 }
@@ -487,7 +468,7 @@ function floorAt(s,x,y){let f=0;for(const o of obs){if(o.t!=='wagon'||o.gone||Ma
 function reset(sd){for(const o of [...obs,...items])if(o.m)give(o.m);obs=[];coinL=[];items=[];seed=sd>>>0;Object.assign(P,ZERO);P.up=KTRAIN.kit(A.save);P.lvl=P.up.cap;nextS=9;opened=0;lastBone=-Infinity;boneAfter=0;swept=0;lastX=0;sinceItem=0;lastPat='';side=[];sideS=[-12,-12];backS=-12;zoneS=0;sideN=0;stallN=-1;tipT=bigT=0}
 function start(again){if(KTUT.need('market')&&!sim){KTUT.demo('market',()=>start(again));return}if(!scene||!loaded){if(loading)return;loading=true;q('.go').textContent='טוען…';const go=()=>{loaded=true;loading=false;start()};if(!scene)build(go);else loadPet(go);return}
  if(skin.userData.pet!==pet.id){loaded=false;start();return}
- runNo++;reset(seed_=Math.floor(Math.random()*4294967296));if(window.KTRYALL&&FROM){/* only in the try-out: begin a little before the gate of a world */P.s=P.dist=FROM-130;nextS=P.s+9;sideS=[P.s-12,P.s-12];backS=P.s-12;swept=P.s}dressSides(P.s+VIEW);addRoad();for(const b of BITS){b.t=0;b.s.visible=false}
+ motion?.reset();runNo++;reset(seed_=Math.floor(Math.random()*4294967296));if(window.KTRYALL&&FROM){/* only in the try-out: begin a little before the gate of a world */P.s=P.dist=FROM-130;nextS=P.s+9;sideS=[P.s-12,P.s-12];backS=P.s-12;swept=P.s}dressSides(P.s+VIEW);addRoad();for(const b of BITS){b.t=0;b.s.visible=false}
  hud();state='count';count=again?.45:1.9;clip(pet.idle);A.takeover(tick);place(1,0);if(!again)tip('החליקו: לצדדים, למעלה, למטה',4)}
 let count=0,runNo=0,FROM=0;
 function jump(){P.vy=RUN.jump;P.slide=0;P.jumped=true;P.air=.01;A.SFX('leap');const up=RUN.jump/-RUN.grav,h=RUN.jump*up/2,dn=Math.sqrt(2*h/(-RUN.grav*RUN.fall));if(pet.leap&&acts[pet.leap])clip(pet.leap,true,acts[pet.leap].getClip().duration/(up+dn+.12))}
@@ -586,9 +567,11 @@ function place(snap,dt){paintWorld(P.s);const k=snap?1:1-Math.exp(-dt*12),fl=P.s
  /* the body: turns its nose into a lane change and leans, lifts the nose on the way up and on a ramp, squashes on landing, goes low under a banner */
  const lat=snap||!dt?0:(P.x-lastX)/dt;lastX=P.x;const duck=P.slide>0&&P.air<=.02?1:0,slope=P.air<=0&&fl>.05&&fl<ROOF-.05;
  P.land=Math.max(0,P.land-dt*7);P.wob=Math.max(0,P.wob-dt);P.dead=P.dead?Math.min(1,P.dead+dt*3):0;
- const roll=Math.max(-.42,Math.min(.42,lat*.036))+Math.sin(P.wob*26)*P.wob*.35,pitch=(P.air>0?-Math.max(-.5,Math.min(.45,P.vy*.045)):0)+(slope?-.38:0)+(P.super>0?-.1:0)+duck*.1-P.dead*.5;
- P.roll+=(roll-P.roll)*k;P.pitch+=(pitch-P.pitch)*k;const sq=P.land*.2,sy=duck?.55:1-sq,sxz=duck?1.12:1+sq*.5;
- skin.scale.set(sxz,sy,duck?1.22:sxz);P.ry=snap||P.air>0?P.y:P.ry+(P.y-P.ry)*(1-Math.exp(-dt*22));skin.position.set(P.x,P.ry-P.dead*.1+(P.super>0?Math.sin(spin*1.3)*.08:0),-P.s);skin.rotation.set(P.pitch,Math.PI-Math.atan2(lat,Math.max(5,P.v))*.75,P.roll);
+ motion?.pose(dt,duck&&!P.dead,P.dead?P.dead/3:RUN.stumbleT-P.stum);
+ const low=motion?motion.low:duck;
+ const roll=Math.max(-.42,Math.min(.42,lat*.036))+Math.sin(P.wob*26)*P.wob*.35,pitch=(P.air>0?-Math.max(-.5,Math.min(.45,P.vy*.045)):0)+(slope?-.38:0)+(P.super>0?-.1:0)-P.dead*.5;
+ P.roll+=(roll-P.roll)*k;P.pitch+=(pitch-P.pitch)*k;const sq=P.land*.2*(1-low),sy=(1-sq)*(1-low*(motion?(rides() ? .18 : 0):.42)),sxz=1+sq*.5;
+ skin.scale.set(sxz,sy,sxz);P.ry=snap||P.air>0?P.y:P.ry+(P.y-P.ry)*(1-Math.exp(-dt*22));skin.position.set(P.x,P.ry-P.dead*.1+(P.super>0?Math.sin(spin*1.3)*.08:0),-P.s);skin.rotation.set(P.pitch,Math.PI-Math.atan2(lat,Math.max(5,P.v))*.75,P.roll);
  blob.position.set(P.x,fl+.05,-P.s);blob.rotation.set(-HP+(slope?.38:0),0,0);blob.scale.setScalar(Math.max(.4,1-(P.y-fl)*.25));
  halo.visible=(P.shield>3||P.shield>0&&Math.sin(spin*5)>0)||P.safe>0&&Math.sin(spin*7)>0;halo.position.set(P.x,P.y+.65,-P.s);
  /* the camera: behind and above, follows most of the side movement, rises with the animal, opens with speed */
@@ -607,8 +590,8 @@ function tick(dt){dt=Math.min(dt,.1);if(window.KSOUND&&state!=='menu')KSOUND.tic
  if(state==='count'){count-=dt;big(count>1.3?'3':count>.85?'2':count>.4?'1':'צאו!');if(count<=0){state='run';big('');clip(pet.run)}}
  else if(state==='run'){/* small steps, so a slow phone does not jump through things */const n=Math.max(1,Math.ceil(dt/.025));for(let i=0;i<n&&state==='run';i++)step(dt/n);if(state==='run'){drawHud();dressSides(P.s+VIEW)}}
  if(state==='off'||state==='menu')return;
- if(acts[curClip]&&curClip===pet.run)acts[curClip].setEffectiveTimeScale(Math.max(.85,Math.min(1.75,P.v/8.2))*(P.slide>0?1.25:1)*(P.super>0?.8:1));
- if(mixer&&state!=='end')mixer.update(dt);spin+=dt*4.5;place(false,dt);bits(dt);
+ if(acts[curClip]&&curClip===pet.run)acts[curClip].setEffectiveTimeScale(Math.max(.85,Math.min(1.75,P.v/8.2))*(P.super>0?.8:1));
+ motion?.restore();if(mixer&&state!=='end')mixer.update(dt);spin+=dt*4.5;place(false,dt);bits(dt);
  let n=0,sh=0;const pulled=P.mag>0||P.super>0;for(const c of coinL){if(c.got||c.s<P.s-4||c.s>P.s+95||n>=240)continue;_q.setFromAxisAngle(UP,spin+c.s*.4);_m.compose(_p.set(c.x,c.y,-c.s),_q,_s.set(1,1,1));coins.setMatrixAt(n++,_m);if(c.g>=0&&c.s<P.s+60&&!(pulled&&c.s<P.s+13)){_m.makeTranslation(c.x,c.g+.035,-c.s);coinSh.setMatrixAt(sh++,_m)}}coins.count=n;coinSh.count=sh;coinSh.instanceMatrix.needsUpdate=true;coins.instanceMatrix.needsUpdate=true;
  renderer.render(scene,cam)}
 /* tests: a whole run without drawing, to see that the road can always be passed */
