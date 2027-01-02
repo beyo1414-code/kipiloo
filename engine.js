@@ -241,7 +241,7 @@ function dressMate(g,m){for(const c of [...skin.children])skin.remove(c);if(wm)w
 gltfLoader().load(A+mate.file,g=>{dressMate(g,mate);loaded()},null,()=>{$('loadtext').textContent='טעינת החיה נכשלה. רעננו את העמוד.'});
 /* the change while playing: the new body is loaded first, the old one stays until it is here; without a network or room in the save, nothing changes */
 function change(kind,id,then,first){const L=kind==='hero'?HEROES:MATES,x=L.find(q=>q.id===id);/* a player's child is his for good, and an animal must be his (own.js) */if(!x||changing||!ready||!first&&window.KOWN&&KOWN.on()&&(kind==='hero'||!KOWN.has(save,id))){then&&then(false);return}if(x===(kind==='hero'?hero:mate)){then&&then(true);return}changing=true;
- gltfLoader().load(A+x.file,g=>{changing=false;const o=kind==='hero'?modelRoot:skin,gone=[...o.children];if(kind==='hero'){dressHero(g,x);hero=x}else{dressMate(g,x);mate=x;if(W.race)W.race.pet=x}save[kind]=x.id;writeSave();
+ gltfLoader().load(A+x.file,g=>{changing=false;const o=kind==='hero'?modelRoot:skin,gone=[...o.children];if(kind==='hero'){dressHero(g,x);hero=x;dispatchEvent(new CustomEvent('kip-hero',{detail:x.id}))}else{dressMate(g,x);mate=x;if(W.race)W.race.pet=x}save[kind]=x.id;writeSave();
   for(const r of gone)r.traverse(m=>{if(!m.isMesh)return;m.geometry.dispose();for(const t of [m.material.map,m.material.normalMap,m.material.roughnessMap])if(t)t.dispose();m.material.dispose()});then&&then(true)},null,e=>{changing=false;console.warn(e);say('לא הצלחנו להחליף. נסו שוב');then&&then(false)})}
 const texCanvas=document.createElement('canvas');texCanvas.width=texCanvas.height=128;
 const ctx=texCanvas.getContext('2d'),grad=ctx.createRadialGradient(64,64,0,64,64,64);

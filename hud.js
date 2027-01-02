@@ -94,7 +94,7 @@ body #race .lob button[data-ready][aria-pressed=true]{background:#194759;color:#
 const header=document.querySelector('header.panel');
 if(header&&A.hero){
  const face=document.createElement('img');face.className='portrait';face.alt='';
- face.src='assets/art/hero_'+A.hero.id+'.webp';face.onerror=()=>face.remove();header.prepend(face)
+ face.src='assets/art/hero_'+A.hero.id+'.webp';face.onerror=()=>face.remove();header.prepend(face);/* a new player chooses after the header is there */addEventListener('kip-hero',e=>{face.src='assets/art/hero_'+e.detail+'.webp';if(!face.isConnected)header.prepend(face)})
 }
 
 const hints={games:'מעבר לשער',shop:'מודדים וקונים',bag:'לובשים מה שיש',map:'איפה אני?',pets:'בחירת חיה'};
